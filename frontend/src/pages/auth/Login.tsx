@@ -1,5 +1,5 @@
+import { useAuth } from "@/context/AuthContext";
 import { authService } from "@/services/authService";
-import type { IApiErrorResponse } from "@/types/api/api.types";
 import axios from "axios";
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
@@ -10,7 +10,7 @@ const Login = () => {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-
+  const { login } = useAuth();
   const handleLogin = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
@@ -18,12 +18,12 @@ const Login = () => {
     setIsLoading(true);
 
     try {
-      await authService.login({
+      await login({
         email,
         password,
       });
 
-      navigate("/dashboard");
+      navigate("/");
     } catch (err: unknown) {
       console.error("Login error:", err);
 

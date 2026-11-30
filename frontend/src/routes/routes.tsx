@@ -9,7 +9,7 @@ export const router = createBrowserRouter([
   {
     element: <MainLayout />,
     children: [
-      { path: "/dashboard", element: <Home /> },
+      { path: "/", element: <Home /> },
       {
         path: "/movies/:movieId",
         element: <MovieDetails />,

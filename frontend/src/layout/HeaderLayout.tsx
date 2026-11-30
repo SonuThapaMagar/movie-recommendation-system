@@ -2,12 +2,14 @@ import { Link, useNavigate } from "react-router-dom";
 import { Menu, X, Search } from "lucide-react";
 import { useState } from "react";
 import { cn } from "cn";
+import { useAuth } from "@/context/AuthContext";
 
 const HeaderLayout = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const navigate = useNavigate();
 
+  const { user, isAuthenticated, isLoading, logout } = useAuth();
   //Handle movie search submission
   const handleSearch = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -16,6 +18,12 @@ const HeaderLayout = () => {
     if (!query) return;
     navigate(`/search?q=${encodeURIComponent(query)}`);
     setIsMenuOpen(false);
+  };
+
+  const handleLogout = () => {
+    logout();
+    setIsMenuOpen(false);
+    navigate("/login");
   };
   return (
     <>
@@ -61,12 +69,39 @@ const HeaderLayout = () => {
             </form>
 
             {/* Desktop login link */}
-            <Link
-              to="/login"
-              className="hidden rounded-md border border-white/60 px-4 py-2 text-sm font-medium transition-colors hover:bg-white hover:text-primary md:block"
-            >
-              Login
-            </Link>
+            {/* Desktop authentication links */}
+            {isLoading ? (
+              <span className="text-sm">Checking...</span>
+            ) : isAuthenticated ? (
+              <div className="flex items-center gap-4">
+                <span className="text-sm font-medium">
+                  Welcome, {user?.username}
+                </span>
+
+                <button
+                  onClick={handleLogout}
+                  className="rounded-md border border-white/60 px-4 py-2 text-sm font-medium transition-colors hover:bg-white hover:text-primary"
+                >
+                  Logout
+                </button>
+              </div>
+            ) : (
+              <div className="flex items-center gap-3">
+                <Link
+                  to="/login"
+                  className="rounded-md border border-white/60 px-4 py-2 text-sm font-medium transition-colors hover:bg-white hover:text-primary"
+                >
+                  Login
+                </Link>
+
+                <Link
+                  to="/register"
+                  className="rounded-md bg-white px-4 py-2 text-sm font-medium text-primary hover:bg-white/90"
+                >
+                  Register
+                </Link>
+              </div>
+            )}
           </div>
 
           {/* Mobile menu button */}
@@ -140,13 +175,43 @@ const HeaderLayout = () => {
                 </button>
               </form>
 
-              <Link
-                to="/login"
-                onClick={() => setIsMenuOpen(false)}
-                className="rounded-md px-3 py-2 hover:bg-white/10"
-              >
-                Login
-              </Link>
+              {/* Mobile authentication links */}
+              {isLoading ? (
+                <span className="px-3 py-2 text-sm">
+                  Checking authentication...
+                </span>
+              ) : isAuthenticated ? (
+                <>
+                  <span className="px-3 py-2 text-sm font-medium">
+                    Welcome, {user?.username}
+                  </span>
+
+                  <button
+                    onClick={handleLogout}
+                    className="rounded-md px-3 py-2 text-left hover:bg-white/10"
+                  >
+                    Logout
+                  </button>
+                </>
+              ) : (
+                <>
+                  <Link
+                    to="/login"
+                    onClick={() => setIsMenuOpen(false)}
+                    className="rounded-md px-3 py-2 hover:bg-white/10"
+                  >
+                    Login
+                  </Link>
+
+                  <Link
+                    to="/register"
+                    onClick={() => setIsMenuOpen(false)}
+                    className="rounded-md px-3 py-2 hover:bg-white/10"
+                  >
+                    Register
+                  </Link>
+                </>
+              )}
             </div>
           </div>
         )}
