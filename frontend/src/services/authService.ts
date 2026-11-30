@@ -16,8 +16,11 @@ export const authService = {
       "/api/auth/login",
       credentials,
     );
+
     const token = response.data.data.access_token;
-    sessionStorage.setItemItem("access_token", token);
+
+    sessionStorage.setItem("access_token", token);
+
     return response;
   },
 
