@@ -4,12 +4,15 @@ import Register from "@/pages/auth/Register";
 import Home from "@/pages/dashboard/Home";
 import MovieDetails from "@/pages/dashboard/MovieDetails";
 import { createBrowserRouter } from "react-router-dom";
+import ProtectedRoute from "./ProtectedRoute";
 
 export const router = createBrowserRouter([
   {
     element: <MainLayout />,
     children: [
+      // Public routes
       { path: "/", element: <Home /> },
+      { path: "/dashboard", element: <Home /> },
       {
         path: "/movies/:movieId",
         element: <MovieDetails />,
@@ -21,6 +24,17 @@ export const router = createBrowserRouter([
       {
         path: "/register",
         element: <Register />,
+      },
+
+      // Protected routes
+      {
+        element: <ProtectedRoute />,
+        children: [
+          // {
+          //   path: "/protected-test",
+          //   element: <Home />,
+          // },
+        ],
       },
     ],
   },
