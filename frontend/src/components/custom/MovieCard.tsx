@@ -1,7 +1,8 @@
 import { useAuth } from "@/context/AuthContext";
 import { useFavorites } from "@/context/FavoritesContext";
+import { useWatchlist } from "@/context/WatchlistContext";
 import type { Movie } from "@/types/movie";
-import { Heart, Star } from "lucide-react";
+import { Bookmark, Heart, Star } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
@@ -17,7 +18,15 @@ const MovieCard = ({ movie }: MovieCardProps) => {
   const { isFavorite, addFavorite, removeFavorite, isFavoritesLoading } =
     useFavorites();
 
-  const [isUpdating, setIsUpdating] = useState(false);
+  const {
+    isInWatchlist,
+    addToWatchlist,
+    removeFromWatchlist,
+    isWatchlistLoading,
+  } = useWatchlist();
+
+  const [isUpdatingFavorite, setIsUpdatingFavorite] = useState(false);
+  const [isUpdatingWatchlist, setIsUpdatingWatchlist] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   // Convert the genre string into an array
@@ -31,6 +40,7 @@ const MovieCard = ({ movie }: MovieCardProps) => {
     : null;
 
   const favorited = isFavorite(movie.movieId);
+  const inWatchlist = isInWatchlist(movie.movieId);
 
   const handleToggleFavorite = async () => {
     if (!isAuthenticated) {
@@ -39,7 +49,7 @@ const MovieCard = ({ movie }: MovieCardProps) => {
     }
 
     try {
-      setIsUpdating(true);
+      setIsUpdatingFavorite(true);
       setError(null);
 
       if (favorited) {
@@ -51,9 +61,34 @@ const MovieCard = ({ movie }: MovieCardProps) => {
       console.error("Favorite action failed:", err);
       setError("Unable to update favorite. Please try again.");
     } finally {
-      setIsUpdating(false);
+      setIsUpdatingFavorite(false);
     }
   };
+
+  // Toggle watchlist status
+  const handleToggleWatchlist = async () => {
+    if (!isAuthenticated) {
+      navigate("/login");
+      return;
+    }
+
+    try {
+      setIsUpdatingWatchlist(true);
+      setError(null);
+
+      if (inWatchlist) {
+        await removeFromWatchlist(movie.movieId);
+      } else {
+        await addToWatchlist(movie.movieId);
+      }
+    } catch (err) {
+      console.error("Watchlist action failed:", err);
+      setError("Unable to update watchlist. Please try again.");
+    } finally {
+      setIsUpdatingWatchlist(false);
+    }
+  };
+
   return (
     <article className="relative overflow-hidden rounded-lg border border-[#D5D9DE] bg-white shadow-sm transition-shadow hover:shadow-md">
       {" "}
@@ -61,7 +96,7 @@ const MovieCard = ({ movie }: MovieCardProps) => {
       <button
         type="button"
         onClick={handleToggleFavorite}
-        disabled={isUpdating || isFavoritesLoading}
+        disabled={isUpdatingFavorite || isFavoritesLoading}
         aria-label={favorited ? "Remove from favorites" : "Add to favorites"}
         aria-pressed={favorited}
         title={favorited ? "Remove from favorites" : "Add to favorites"}
@@ -70,6 +105,23 @@ const MovieCard = ({ movie }: MovieCardProps) => {
         <Heart
           size={20}
           className={favorited ? "fill-red-500 text-red-500" : "text-gray-600"}
+        />
+      </button>
+      {/* Watchlist button */}
+      <button
+        type="button"
+        onClick={handleToggleWatchlist}
+        disabled={isUpdatingWatchlist || isWatchlistLoading}
+        aria-label={inWatchlist ? "Remove from watchlist" : "Add to watchlist"}
+        aria-pressed={inWatchlist}
+        title={inWatchlist ? "Remove from watchlist" : "Add to watchlist"}
+        className="absolute right-3 top-14 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-white shadow-md transition hover:scale-110 disabled:opacity-50 cursor-pointer"
+      >
+        <Bookmark
+          size={20}
+          className={
+            inWatchlist ? "fill-blue-600 text-blue-600" : "text-gray-600"
+          }
         />
       </button>
       <Link to={`/movies/${movie.movieId}`} className="block">

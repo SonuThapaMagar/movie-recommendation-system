@@ -6,6 +6,7 @@ import MovieDetails from "@/pages/dashboard/MovieDetails";
 import { createBrowserRouter } from "react-router-dom";
 import ProtectedRoute from "./ProtectedRoute";
 import Favorites from "@/pages/dashboard/Favorites";
+import Watchlist from "@/pages/dashboard/Watchlist";
 
 export const router = createBrowserRouter([
   {
@@ -34,6 +35,10 @@ export const router = createBrowserRouter([
           {
             path: "/favorites",
             element: <Favorites />,
+          },
+          {
+            path: "/watchlist",
+            element: <Watchlist />,
           },
         ],
       },

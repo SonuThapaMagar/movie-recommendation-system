@@ -3,12 +3,15 @@ import { createRoot } from "react-dom/client";
 import App from "./App.tsx";
 import { AuthProvider } from "./context/AuthContext.tsx";
 import { FavoritesProvider } from "./context/FavoritesContext.tsx";
+import { WatchlistProvider } from "./context/WatchlistContext.tsx";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <AuthProvider>
       <FavoritesProvider>
-        <App />
+        <WatchlistProvider>
+          <App />
+        </WatchlistProvider>
       </FavoritesProvider>
     </AuthProvider>
   </StrictMode>,
