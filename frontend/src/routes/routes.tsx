@@ -5,6 +5,7 @@ import Home from "@/pages/dashboard/Home";
 import MovieDetails from "@/pages/dashboard/MovieDetails";
 import { createBrowserRouter } from "react-router-dom";
 import ProtectedRoute from "./ProtectedRoute";
+import Favorites from "@/pages/dashboard/Favorites";
 
 export const router = createBrowserRouter([
   {
@@ -30,10 +31,10 @@ export const router = createBrowserRouter([
       {
         element: <ProtectedRoute />,
         children: [
-          // {
-          //   path: "/protected-test",
-          //   element: <Home />,
-          // },
+          {
+            path: "/favorites",
+            element: <Favorites />,
+          },
         ],
       },
     ],

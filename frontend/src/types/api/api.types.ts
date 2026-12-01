@@ -1,3 +1,5 @@
+import type { PaginationMeta } from "../pagination/pagination.type";
+
 export interface IApiErrorResponse {
   success: boolean;
   message: string;
@@ -14,11 +16,12 @@ export interface IAxiosRes<T> {
 }
 
 export interface IApiResponse<T> {
-  statusCode: number;
+  success: boolean;
+  status: number;
   message: string;
   data: T;
-  error?: string;
-  errorCode?: string;
-  timestamp?: string;
-  path?: string;
+  errors: unknown[] | null;
+  pagination: PaginationMeta | null;
+  timestamp: string;
+  path: string;
 }

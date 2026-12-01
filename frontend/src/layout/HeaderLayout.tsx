@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "react-router-dom";
-import { Menu, X, Search } from "lucide-react";
+import { Menu, X, Search, HeartIcon } from "lucide-react";
 import { useState } from "react";
 import { cn } from "cn";
 import { useAuth } from "@/context/AuthContext";
@@ -69,11 +69,14 @@ const HeaderLayout = () => {
             </form>
 
             {/* Desktop login link */}
-            {/* Desktop authentication links */}
             {isLoading ? (
               <span className="text-sm">Checking...</span>
             ) : isAuthenticated ? (
               <div className="flex items-center gap-4">
+                <Link to="/favorites">
+                  <HeartIcon />
+                </Link>
+
                 <span className="text-sm font-medium">
                   Welcome, {user?.username}
                 </span>
@@ -182,6 +185,10 @@ const HeaderLayout = () => {
                 </span>
               ) : isAuthenticated ? (
                 <>
+                  <Link to="/favorites">
+                    <HeartIcon />
+                  </Link>
+
                   <span className="px-3 py-2 text-sm font-medium">
                     Welcome, {user?.username}
                   </span>
