@@ -1,64 +1,25 @@
-import { favoriteService } from "@/services/favoriteService";
-import type { Favorite } from "@/types/favorite/favorite.types";
+import { useFavorites } from "@/context/FavoritesContext";
 import axios from "axios";
-import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
 const Favorites = () => {
-  const [favorites, setFavorites] = useState<Favorite[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [removingId, setRemovingId] = useState<number | null>(null);
-
-  useEffect(() => {
-    const fetchFavorites = async () => {
-      try {
-        setIsLoading(true);
-        setError(null);
-
-        const response = await favoriteService.getFavorites();
-
-        setFavorites(response.data.data);
-      } catch (err: unknown) {
-        console.error("Failed to fetch favorites:", err);
-
-        if (axios.isAxiosError(err)) {
-          setError(
-            err.response?.data?.message ||
-              "Failed to load favorites. Please try again.",
-          );
-        } else {
-          setError("Something went wrong. Please try again.");
-        }
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchFavorites();
-  }, []);
-
+  const { favorites, isFavoritesLoading, removeFavorite } = useFavorites();
   // Remove a movie from favorites
   const handleRemoveFavorite = async (movieId: number) => {
     try {
-      setRemovingId(movieId);
+      await removeFavorite(movieId);
+    } catch (error) {
+      console.error("Failed to remove favorite:", error);
 
-      await favoriteService.removeFavorite(movieId);
-      // Update the UI after successful deletion
-      setFavorites((previousFavorites) =>
-        previousFavorites.filter(
-          (favorite) => favorite.movie.movie_id !== movieId,
-        ),
-      );
-    } catch (err: unknown) {
-      console.error("Failed to remove favorite:", err);
-      setError("Failed to remove this movie. Please try again.");
-    } finally {
-      setRemovingId(null);
+      if (axios.isAxiosError(error)) {
+        alert(error.response?.data?.message || "Failed to remove this movie.");
+      } else {
+        alert("Something went wrong. Please try again.");
+      }
     }
   };
 
-  if (isLoading) {
+  if (isFavoritesLoading) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
         <p className="text-gray-500">Loading your favorites...</p>
@@ -69,9 +30,6 @@ const Favorites = () => {
   return (
     <section className="container mx-auto min-h-[60vh] px-4 py-10">
       <h1 className="mb-6 text-3xl font-bold">My Favorites</h1>
-      {error && (
-        <p className="mb-5 rounded-md bg-red-100 p-3 text-red-700">{error}</p>
-      )}
 
       {favorites.length === 0 ? (
         <div className="py-16 text-center">
@@ -128,12 +86,9 @@ const Favorites = () => {
                   <button
                     type="button"
                     onClick={() => handleRemoveFavorite(movieId)}
-                    disabled={removingId === movieId}
                     className="w-full rounded-md border border-red-500 px-4 py-2 text-sm text-red-500 transition hover:bg-red-500 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
                   >
-                    {removingId === movieId
-                      ? "Removing..."
-                      : "Remove from Favorites"}
+                    Remove from Favorites
                   </button>
                 </div>
               </article>

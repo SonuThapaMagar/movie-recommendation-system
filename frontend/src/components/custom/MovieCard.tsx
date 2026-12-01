@@ -1,12 +1,25 @@
+import { useAuth } from "@/context/AuthContext";
+import { useFavorites } from "@/context/FavoritesContext";
 import type { Movie } from "@/types/movie";
-import { Star } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Heart, Star } from "lucide-react";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 
 interface MovieCardProps {
   movie: Movie;
 }
 
 const MovieCard = ({ movie }: MovieCardProps) => {
+  const navigate = useNavigate();
+
+  const { isAuthenticated } = useAuth();
+
+  const { isFavorite, addFavorite, removeFavorite, isFavoritesLoading } =
+    useFavorites();
+
+  const [isUpdating, setIsUpdating] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
   // Convert the genre string into an array
   const genres = movie.genres
     .split("|")
@@ -17,10 +30,50 @@ const MovieCard = ({ movie }: MovieCardProps) => {
     ? movie.release_date.slice(0, 4)
     : null;
 
+  const favorited = isFavorite(movie.movieId);
+
+  const handleToggleFavorite = async () => {
+    if (!isAuthenticated) {
+      navigate("/login");
+      return;
+    }
+
+    try {
+      setIsUpdating(true);
+      setError(null);
+
+      if (favorited) {
+        await removeFavorite(movie.movieId);
+      } else {
+        await addFavorite(movie.movieId);
+      }
+    } catch (err) {
+      console.error("Favorite action failed:", err);
+      setError("Unable to update favorite. Please try again.");
+    } finally {
+      setIsUpdating(false);
+    }
+  };
   return (
-    <>
+    <article className="relative overflow-hidden rounded-lg border border-[#D5D9DE] bg-white shadow-sm transition-shadow hover:shadow-md">
+      {" "}
+      {/* Favorite button */}
+      <button
+        type="button"
+        onClick={handleToggleFavorite}
+        disabled={isUpdating || isFavoritesLoading}
+        aria-label={favorited ? "Remove from favorites" : "Add to favorites"}
+        aria-pressed={favorited}
+        title={favorited ? "Remove from favorites" : "Add to favorites"}
+        className="absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-white shadow-md transition hover:scale-110 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+      >
+        <Heart
+          size={20}
+          className={favorited ? "fill-red-500 text-red-500" : "text-gray-600"}
+        />
+      </button>
       <Link to={`/movies/${movie.movieId}`} className="block">
-        <article className="overflow-hidden rounded-lg border border-[#D5D9DE] bg-white shadow-sm transition-shadow hover:shadow-md cursor-pointer">
+        <article className="block">
           {/* Movie placeholder */}
           <div className="aspect-[3/4] overflow-hidden bg-[#E0EDF7]">
             {movie.poster_url ? (
@@ -73,7 +126,13 @@ const MovieCard = ({ movie }: MovieCardProps) => {
           </div>
         </article>
       </Link>
-    </>
+      {/* Favorite action error */}
+      {error && (
+        <p role="alert" className="px-3 pb-3 text-xs text-red-600">
+          {error}
+        </p>
+      )}
+    </article>
   );
 };
 
