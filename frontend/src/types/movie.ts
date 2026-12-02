@@ -31,3 +31,20 @@ export interface RecommendationResponse {
   count: number;
   recommendations: RecommendedMovie[];
 }
+
+export interface PersonalizedRecommendedMovie {
+  movie_id: number;
+  title: string;
+  genres: string;
+  poster_url: string | null;
+  overview: string | null;
+  rating: number | null;
+  release_date: string | null;
+  predicted_rating: number;
+}
+
+export interface PersonalizedRecommendationResponse {
+  user_id: number;
+  total: number;
+  recommendations: PersonalizedRecommendedMovie[];
+}

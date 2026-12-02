@@ -24,7 +24,7 @@ def get_movie_details(title:str):
         return None
     
     # Extract the release year from titles like Toy Story (1995)
-    year_match=re.search(r"\((/d{4})\)$",title)
+    year_match=re.search(r"\((\d{4})\)$",title)
     search_title=re.sub(r"\s*\(\d{4}\)$","",title).strip()
     
     params={
@@ -47,9 +47,7 @@ def get_movie_details(title:str):
         #Get the first moving movie
         movie=results[0]
         poster_path=movie.get("poster_path")
-        if not poster_path:
-            return None
-        
+                
         return {
             "tmdb_id": movie.get("id"),
             "poster_url": (

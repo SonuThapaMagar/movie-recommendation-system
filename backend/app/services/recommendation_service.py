@@ -8,6 +8,7 @@ from app.models.movie_tag import MovieTag
 from app.models.rating import Rating
 from app.services.movie_service import get_movie_details
 from app.recommender.recommendation import (recommend_movies_from_ratings)
+from app.services.movie_service import _movie_to_dict
 
 def prepare_movie_data(db:Session):
     #Fetch all movies
@@ -129,7 +130,7 @@ def get_movie_recommendations(db, movie_id, top_n=10):
 
                     if value is not None:
                         setattr(movie, field, value)
-                        updated_movies = True
+                        updated_posters = True
                 
         recommendations.append({
             "movie_id": movie.movie_id,
@@ -191,14 +192,16 @@ def get_recommendation_for_user(db:Session,user_id:int,top_n:int=10):
 
         for movie, average_rating, rating_count in popular_movies:
 
+            movie_data = _movie_to_dict(movie)
+
             results.append({
                 "movie_id": movie.movie_id,
-                "title": movie.title,
-                "genres": movie.genres,
-                "poster_url": movie.poster_url,
-                "overview": movie.overview,
-                "rating": movie.rating,
-                "release_date": movie.release_date,
+                "title": movie_data["title"],
+                "genres": movie_data["genres"],
+                "poster_url": movie_data["poster_url"],
+                "overview": movie_data["overview"],
+                "rating": movie_data["rating"],
+                "release_date":  movie_data["release_date"],
                 "predicted_rating": round(float(average_rating), 2)
             })
 
@@ -218,7 +221,9 @@ def get_recommendation_for_user(db:Session,user_id:int,top_n:int=10):
         return []
     
     movies=(
-        db.query(Movie).filter(Rating.movie_id.in_(movie_ids)).all()
+        db.query(Movie)
+        .filter(Movie.movie_id.in_(movie_ids))
+        .all()
     )
     
     movies_by_id={movie.movie_id:movie for movie in movies}

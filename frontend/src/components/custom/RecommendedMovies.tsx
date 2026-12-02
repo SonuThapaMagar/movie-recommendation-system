@@ -87,16 +87,17 @@ const RecommendedMovies = ({ movieId }: RecommendedMoviesProps) => {
                 <h3 className="font-semibold line-clamp-2">{movie.title}</h3>
 
                 {/* Movie rating */}
-                {movie.rating != null && (
-                  <div className="right-2 top-2 flex items-center gap-1 rounded-md py-1.5 text-xs font-semibold text-[#242A30] backdrop-blur-sm">
-                    <Star
-                      size={16}
-                      className="fill-yellow-400 text-yellow-400"
-                    />
+                {movie.rating != null &&
+                  Number.isFinite(Number(movie.rating)) && (
+                    <div className="right-2 top-2 flex items-center gap-1 rounded-md py-1.5 text-xs font-semibold text-[#242A30] backdrop-blur-sm">
+                      <Star
+                        size={16}
+                        className="fill-yellow-400 text-yellow-400"
+                      />
 
-                    <span>{movie.rating.toFixed(1)}</span>
-                  </div>
-                )}
+                      <span>{Number(movie.rating).toFixed(1)}</span>
+                    </div>
+                  )}
 
                 {/* Release Year */}
                 {releaseYear && (

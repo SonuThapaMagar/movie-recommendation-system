@@ -1,4 +1,7 @@
-import type { RecommendationResponse } from "@/types/movie";
+import type {
+  PersonalizedRecommendationResponse,
+  RecommendationResponse,
+} from "@/types/movie";
 import { api } from "@/api/api";
 
 export const recommendationService = {
@@ -10,5 +13,5 @@ export const recommendationService = {
 
   // Personalized recommendations for the logged-in user
   getPersonalizedRecommendations: () =>
-    api.get<RecommendationResponse>("/api/recommendations/me"),
+    api.get<PersonalizedRecommendationResponse>("/api/recommendations/me"),
 };

@@ -64,7 +64,7 @@ const HeaderLayout = () => {
         </Link>
 
         {/* Desktop navigation */}
-        <div className="hidden flex-1 items-center justify-center gap-1 md:flex">
+        <div className="hidden flex-1 items-center justify-center gap-1 lg:flex">
           <NavLink to="/" end className={navLinkClass}>
             Home
           </NavLink>
@@ -75,6 +75,10 @@ const HeaderLayout = () => {
 
           {isAuthenticated && (
             <>
+              <NavLink to="/for-you" className={navLinkClass}>
+                For You
+              </NavLink>
+
               <NavLink to="/favorites" className={navLinkClass}>
                 <Heart size={17} />
                 Favorites
@@ -89,7 +93,7 @@ const HeaderLayout = () => {
         </div>
 
         {/* Desktop search and authentication */}
-        <div className="hidden items-center gap-4 md:flex">
+        <div className="hidden items-center gap-4 lg:flex">
           {/* Search */}
           <form
             onSubmit={handleSearch}
@@ -155,7 +159,7 @@ const HeaderLayout = () => {
         <button
           type="button"
           onClick={() => setIsMenuOpen((previous) => !previous)}
-          className="rounded-lg p-2 transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white md:hidden "
+          className="rounded-lg p-2 transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white lg:hidden "
           aria-label={isMenuOpen ? "Close menu" : "Open menu"}
           aria-expanded={isMenuOpen}
           aria-controls="mobile-navigation"
@@ -168,7 +172,7 @@ const HeaderLayout = () => {
       {isMenuOpen && (
         <div
           id="mobile-navigation"
-          className="border-t border-white/15 px-4 py-4 md:hidden sm:px-6"
+          className="border-t border-white/15 px-4 py-4 lg:hidden sm:px-6"
         >
           <div className="mx-auto flex max-w-7xl flex-col gap-2">
             {/* Mobile search */}
@@ -206,6 +210,10 @@ const HeaderLayout = () => {
 
             {isAuthenticated && (
               <>
+                <NavLink to="/for-you" className={navLinkClass}>
+                  For You
+                </NavLink>
+
                 <NavLink to="/favorites" className={navLinkClass}>
                   <Heart size={17} />
                   Favorites
