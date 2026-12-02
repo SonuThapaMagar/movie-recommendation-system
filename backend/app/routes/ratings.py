@@ -12,7 +12,7 @@ from app.utils.response import success_response,error_response
 
 router=APIRouter(prefix="/api/ratings",tags=["Ratings"])
 
-@router.post("/{movie_id}",response_model=ApiResponse[UserRatingResponse],status_code=status.HTTP_201_CREATED)
+@router.post("/{movie_id}",response_model=ApiResponse[UserRatingResponse],status_code=status.HTTP_200_OK)
 def create_user_rating(movie_id:int,rating_data:RatingCreate,request:Request,response: Response,db:Session=Depends(get_db),current_user=Depends(get_current_user)):
     rating = create_rating(
     db,
@@ -29,6 +29,7 @@ def create_user_rating(movie_id:int,rating_data:RatingCreate,request:Request,res
     
     return success_response(
         request,
+        status=status.HTTP_201_CREATED,
         message="Rating created successfully",
         data=rating
     )

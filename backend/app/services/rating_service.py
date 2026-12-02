@@ -14,6 +14,24 @@ def create_rating(
     
     if not movie: return None, "Movie not found"
     
+     # Check whether user has already rated this movie
+    existing_rating = db.query(Rating).filter(
+        Rating.user_id == user_id,
+        Rating.movie_id == movie_id
+    ).first()
+
+    # rating exists, update it
+    if existing_rating:
+        existing_rating.rating = rating_value
+        existing_rating.timestamp = int(
+            datetime.now(timezone.utc).timestamp()
+        )
+
+        db.commit()
+        db.refresh(existing_rating)
+
+        return existing_rating
+    
     #create new rating
     new_rating=Rating(
         user_id=user_id,

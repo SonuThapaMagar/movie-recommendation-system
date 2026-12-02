@@ -57,7 +57,7 @@ def get_my_profile(
 
 
 # UPDATE USER PROFILE
-@router.put(
+@router.patch(
     "/me",
     response_model=ApiResponse[UserProfileResponse]
 )
