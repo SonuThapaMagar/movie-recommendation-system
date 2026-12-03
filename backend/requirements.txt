@@ -30,3 +30,4 @@ psycopg[binary]
 httpx
 SQLAlchemy
 python-multipart
+huggingface_hub
