@@ -27,3 +27,6 @@ pwdlib[argon2]
 PyJWT
 alembic
 psycopg[binary]
+httpx
+SQLAlchemy
+python-multipart
