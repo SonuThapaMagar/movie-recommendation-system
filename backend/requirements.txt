@@ -26,3 +26,4 @@ uvicorn==0.54.0
 pwdlib[argon2]
 PyJWT
 alembic
+psycopg[binary]
