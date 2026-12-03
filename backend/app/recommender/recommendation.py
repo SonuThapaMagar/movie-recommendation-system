@@ -7,15 +7,17 @@ from pathlib import Path
 
 BASE_DIR=Path(__file__).resolve().parents[2]
 
-DATA_PATH=BASE_DIR/"data"/"recommendation"/"recommendation_data.pkl"
+DATA_PATH=BASE_DIR/"data"/"recommendation"/"recommendation_data_optimized.pkl"
 
 with open(DATA_PATH,"rb")as file:
     recommendation_data=pickle.load(file)#restores our saved Python objects.
-    
+
+top_similar_movies = recommendation_data["top_similar_movies"]
+
 # Extract individual dataframes
-user_item_matrix = recommendation_data["user_item_matrix"]
-item_similarity_df = recommendation_data["item_similarity_df"]
-all_movies = recommendation_data["all_movies"]
+# user_item_matrix = recommendation_data["user_item_matrix"]
+# item_similarity_df = recommendation_data["item_similarity_df"]
+# all_movies = recommendation_data["all_movies"]
 
 def recommend_movies_item_based(user_id,top_n=10):
     #get movies rated by the user
@@ -83,62 +85,49 @@ def get_recommended_movies(user_id,top_n=10):
     
     return recommendations_df.to_dict(orient="records")
 
-def recommend_movies_from_ratings(user_ratings,top_n=10):
-    liked_movies={
-        movie_id:rating
-        for movie_id,rating in user_ratings.items()
-        if rating>=4
+def recommend_movies_from_ratings(user_ratings, top_n=10):
+
+    liked_movies = {
+        movie_id: rating
+        for movie_id, rating in user_ratings.items()
+        if rating >= 4
     }
-    
+
     if not liked_movies:
         return []
-    
-    recommendations={}
-    
-    #find similar movie for every liked movies
-    for movie_id,rating in liked_movies.items():
-        if movie_id not in item_similarity_df.columns:
-            continue
-        
-        similar_movies=(
-            item_similarity_df[movie_id]
-            .sort_values(ascending=False)
-            .drop(movie_id,errors="ignore")
-            .head(10)
-        )
-        
-        #calculate recommendation score
-        for similar_movie_id,similarity_score in similar_movies.items():
+
+    recommendations = {}
+
+    # Get precomputed similar movies for each liked movie
+    for movie_id, rating in liked_movies.items():
+
+        similar_movies = top_similar_movies.get(movie_id, [])
+
+        for similar_movie_id, similarity_score in similar_movies:
+
             if similar_movie_id in user_ratings:
                 continue
-            
-            if similarity_score<=0:
+
+            if similarity_score <= 0:
                 continue
-            
+
             if similar_movie_id not in recommendations:
-                recommendations[similar_movie_id]=[0,0]
-                
-            recommendations[similar_movie_id][0]+=(
-                similarity_score*rating
-            )
-            
-            recommendations[similar_movie_id][1]+=similarity_score
-            
-        # Calculate weighted predicted ratings
-        predicted_ratings = {}
+                recommendations[similar_movie_id] = [0, 0]
 
-        for movie_id, values in recommendations.items():
+            recommendations[similar_movie_id][0] += similarity_score * rating
+            recommendations[similar_movie_id][1] += similarity_score
 
-            predicted_ratings[movie_id] = (
-                values[0] / values[1]
-            )
+    # Calculate weighted predicted ratings
+    predicted_ratings = {
+        movie_id: total_score / total_similarity
+        for movie_id, (total_score, total_similarity) in recommendations.items()
+    }
 
-        # Sort recommendations by predicted rating
-        sorted_recommendations = sorted(
-            predicted_ratings.items(),
-            key=lambda x: x[1],
-            reverse=True
-        )
+    # Sort recommendations
+    sorted_recommendations = sorted(
+        predicted_ratings.items(),
+        key=lambda x: x[1],
+        reverse=True
+    )
 
-        # Return the top N recommendations
-        return sorted_recommendations[:top_n]
+    return sorted_recommendations[:top_n]

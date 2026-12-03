@@ -1,6 +1,6 @@
-backend/data/recommendation/recommendation_data.pkl
-backend/data/recommendation/recommendation_data.pkl
-
+!data/
+!data/recommendation/
+!data/recommendation/recommendation_data_optimized.pkl
 
 .env
 .env.*

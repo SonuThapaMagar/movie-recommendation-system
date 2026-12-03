@@ -1,6 +1,5 @@
 from fastapi import APIRouter, HTTPException,Depends
 from sqlalchemy.orm import Session
-from app.recommender.recommendation import (get_recommended_movies,user_item_matrix)
 from app.database.database import get_db
 from app.models.user  import User
 from app.dependencies.auth import get_current_user
