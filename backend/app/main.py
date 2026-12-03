@@ -15,7 +15,7 @@ app=FastAPI(title="Movie Recommendation API")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    allow_origins=["http://localhost:5173","https://movie-recommendation-system-topaz.vercel.app/"],
     allow_credentials=True,
     allow_headers=["*"],
     allow_methods=["*"]
