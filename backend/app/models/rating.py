@@ -14,20 +14,38 @@ class Rating(Base):
         ),
     )
     
-    rating_id=Column(Integer,primary_key=True,index=True)
+    rating_id=Column(
+        Integer,
+        primary_key=True,
+        index=True)
     
     # Original MovieLens user ID
-    dataset_user_id=Column(Integer,nullable=True,index=True)
+    dataset_user_id=Column(
+        Integer,
+        nullable=True,
+        index=True)
     
     # Registered application user ID
-    user_id = Column(Integer,ForeignKey("users.id"),nullable=True,index=True)
+    user_id = Column(
+        Integer,
+        ForeignKey("users.id",name="fk_ratings_user_id_users"),
+        nullable=True,
+        index=True)
     
     #Movie relationship
-    movie_id=Column(Integer,ForeignKey("movies.movie_id"),nullable=False,index=True)
+    movie_id=Column(
+        Integer,
+        ForeignKey("movies.movie_id"),
+        nullable=False,
+        index=True)
     
     #User's movie rating
-    rating = Column(Float, nullable=False)
-    timestamp = Column(BigInteger, nullable=True)
+    rating = Column(
+        Float, 
+        nullable=False)
+    timestamp = Column(
+        BigInteger, 
+        nullable=True)
     
     # Relationship
     movie=relationship("Movie",back_populates="ratings")

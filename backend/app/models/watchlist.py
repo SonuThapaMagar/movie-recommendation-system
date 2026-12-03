@@ -14,12 +14,25 @@ class WatchList(Base):
         ),
     )
     
-    id=Column(Integer,primary_key=True,index=True)
-    user_id=Column(Integer,ForeignKey("users.id"),nullable=False,index=True)
+    id=Column(
+        Integer,
+        primary_key=True,
+        index=True)
+    user_id=Column(
+        Integer,
+        ForeignKey("users.id"),
+        nullable=False,
+        index=True)
     
-    movie_id=Column(Integer,ForeignKey("movies.movie_id"),nullable=False,index=True)
+    movie_id=Column(
+        Integer,
+        ForeignKey("movies.movie_id"),
+        nullable=False,
+        index=True)
     
-    created_at=Column(DateTime(timezone=True),default=lambda:datetime.now(timezone.utc))
+    created_at=Column(
+        DateTime(timezone=True),
+        default=lambda:datetime.now(timezone.utc))
     
     user=relationship("User")
     movie=relationship("Movie")
