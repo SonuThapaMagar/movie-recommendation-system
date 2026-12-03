@@ -12,29 +12,40 @@ from app.utils.response import success_response,error_response
 
 router=APIRouter(prefix="/api/ratings",tags=["Ratings"])
 
-@router.post("/{movie_id}",response_model=ApiResponse[UserRatingResponse],status_code=status.HTTP_200_OK)
-def create_user_rating(movie_id:int,rating_data:RatingCreate,request:Request,response: Response,db:Session=Depends(get_db),current_user=Depends(get_current_user)):
-    rating = create_rating(
-    db,
-    current_user.id,
-    movie_id,
-    rating_data.rating
+
+@router.post(
+    "/{movie_id}",
+    response_model=ApiResponse[UserRatingResponse],
+    status_code=status.HTTP_201_CREATED
 )
-    
-    if not rating:
+def create_user_rating(
+    movie_id: int,
+    rating_data: RatingCreate,
+    request: Request,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    rating, success, message = create_rating(
+        db,
+        current_user.id,
+        movie_id,
+        rating_data.rating
+    )
+
+    if not success:
         return error_response(
-            status=404,
-            message="Movie not found"
+            request,
+            status=status.HTTP_404_NOT_FOUND,
+            message=message
         )
-    
+
     return success_response(
         request,
         status=status.HTTP_201_CREATED,
-        message="Rating created successfully",
+        message=message,
         data=rating
     )
-    
-#Update rating
+
 # Update rating
 @router.put(
     "/{movie_id}",

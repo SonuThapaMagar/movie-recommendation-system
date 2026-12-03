@@ -10,7 +10,9 @@ def create_rating(
     movie_id: int,
     rating_value: float
 ):    #check whether movie exists
-    movie=db.query(Movie).filter(Movie.movie_id==movie_id).first()
+    movie = db.query(Movie).filter(
+        Movie.movie_id == movie_id
+    ).first()
     
     if not movie: return None, "Movie not found"
     
@@ -30,22 +32,22 @@ def create_rating(
         db.commit()
         db.refresh(existing_rating)
 
-        return existing_rating
+        return existing_rating, True, "Rating updated successfully"
     
     #create new rating
-    new_rating=Rating(
+    new_rating = Rating(
         user_id=user_id,
         dataset_user_id=None,
         movie_id=movie_id,
         rating=rating_value,
         timestamp=int(datetime.now(timezone.utc).timestamp())
     )
-    
+
     db.add(new_rating)
     db.commit()
     db.refresh(new_rating)
-    
-    return new_rating,True,None
+
+    return new_rating, True, "Rating created successfully"
 
 def update_rating(db: Session, user_id: int, movie_id: int, rating_value: float):
 

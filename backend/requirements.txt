@@ -31,3 +31,4 @@ httpx
 SQLAlchemy
 python-multipart
 huggingface_hub
+email-validator
