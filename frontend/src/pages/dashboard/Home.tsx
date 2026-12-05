@@ -1,4 +1,5 @@
 import MovieCard from "@/components/custom/MovieCard";
+import MovieCardSkeleton from "@/components/custom/MovieCardSkeleton";
 import { movieServices } from "@/services/movieService";
 import type { Movie } from "@/types/movie";
 import { useEffect, useMemo, useState } from "react";
@@ -99,23 +100,32 @@ const Home = () => {
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full rounded-md border border-[#D5D9DE] bg-white px-4 py-3 text-sm text-[#242A30] outline-none focus:border-primary sm:flex-1"
             />
+
+            {/* Genre dropdown */}
+            <select
+              value={selectedGenre}
+              onChange={(e) => setSelectedGenre(e.target.value)}
+              className="w-full rounded-md border border-[#D5D9DE] bg-white px-4 py-3 text-sm text-[#242A30] outline-none focus:border-primary sm:w-52 cursor-pointer"
+            >
+              {genres.map((genre) => (
+                <option key={genre} value={genre}>
+                  {genre === "All" ? "All Genres" : genre}
+                </option>
+              ))}
+            </select>
           </div>
 
-          {/* Genre dropdown */}
-          <select
-            value={selectedGenre}
-            onChange={(e) => setSelectedGenre(e.target.value)}
-            className="w-full rounded-md border border-[#D5D9DE] bg-white px-4 py-3 text-sm text-[#242A30] outline-none focus:border-primary sm:w-52"
-          >
-            {genres.map((genre) => (
-              <option key={genre} value={genre}>
-                {genre === "All" ? "All Genres" : genre}
-              </option>
-            ))}
-          </select>
           {/* Loading state */}
           {isLoading && (
-            <p className="text-sm text-[#64717C]">Loading movies...</p>
+            <div
+              className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5"
+              aria-busy="true"
+              aria-label="Loading movies"
+            >
+              {Array.from({ length: 20 }).map((_, i) => (
+                <MovieCardSkeleton key={i} />
+              ))}
+            </div>
           )}
 
           {/* Error state */}
@@ -124,10 +134,12 @@ const Home = () => {
           {/* Movie cards  */}
           {!isLoading && !error && (
             <>
-              <p>Showing{filteredMovies.length} movies</p>
+              <h3 className="text-xl font-bold">
+                Find <span className="text-primary">Movies</span> To Watch
+              </h3>
 
               {filteredMovies.length > 0 ? (
-                <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+                <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 my-4">
                   {filteredMovies.map((movie) => (
                     <MovieCard key={movie.movieId} movie={movie} />
                   ))}

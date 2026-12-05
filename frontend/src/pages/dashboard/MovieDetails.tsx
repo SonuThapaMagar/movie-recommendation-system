@@ -5,6 +5,7 @@ import { movieServices } from "@/services/movieService";
 import type { Movie } from "@/types/movie";
 import { ArrowLeft, Star } from "lucide-react";
 import RecommendedMovies from "@/components/custom/RecommendedMovies";
+import MovieDetailsSkeleton from "@/components/custom/MovieDetailsSkeleton";
 
 const MovieDetails = () => {
   // Get movie ID from URL
@@ -41,11 +42,7 @@ const MovieDetails = () => {
   }, [movieId]);
 
   if (isLoading) {
-    return (
-      <div className="px-4 py-20 text-center text-[#64717C]">
-        Loading movie details...
-      </div>
-    );
+    return <MovieDetailsSkeleton />;
   }
 
   if (error || !movie) {
@@ -73,10 +70,10 @@ const MovieDetails = () => {
       {/* Movie backdrop */}
       <section className="relative overflow-hidden bg-[#173D58]">
         {/* Back navigation */}
-        <div className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8 ">
+        <div className="relative z-10 mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8 ">
           <Link
             to="/"
-            className="flex items-center gap-2 text-sm font-medium text-brand-link hover:text-brand-highlight"
+            className="flex w-fit items-center gap-2 text-sm font-medium text-brand-link hover:text-brand-highlight"
           >
             <ArrowLeft size={16} /> Back to movies
           </Link>
@@ -86,7 +83,7 @@ const MovieDetails = () => {
           <img
             src={movie.poster_url}
             alt=""
-            className="absolute inset-0 h-full w-full object-cover opacity-20 blur-sm"
+            className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-20 blur-sm"
           />
         )}
 
@@ -117,7 +114,7 @@ const MovieDetails = () => {
             )}
 
             {movie.rating != null && (
-              <div className="right-2 top-2 flex items-center gap-1 rounded-md py-1.5 text-sm font-semibold textwhite backdrop-blur-sm">
+              <div className="right-2 top-2 flex items-center gap-1 rounded-md py-1.5 text-sm font-semibold text-white backdrop-blur-sm">
                 <Star size={16} className="fill-yellow-400 text-yellow-400" />
 
                 <span>{movie.rating.toFixed(1)}</span>
@@ -145,7 +142,10 @@ const MovieDetails = () => {
         </div>
       </section>
 
-      <section className="px-8">
+      <section className="px-8 py-4">
+        <h2 className="font-bold text-xl">
+          <span className="text-primary">Recommended</span> Movies
+        </h2>
         <RecommendedMovies movieId={movie.movieId} />
       </section>
     </div>
