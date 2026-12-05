@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { recommendationService } from "@/services/recommendationService";
 import type { RecommendedMovie } from "@/types/movie";
 import { Star } from "lucide-react";
+import MovieCardSkeleton from "./MovieCardSkeleton";
 
 interface RecommendedMoviesProps {
   movieId: number;
@@ -37,7 +38,19 @@ const RecommendedMovies = ({ movieId }: RecommendedMoviesProps) => {
   }, [movieId]);
 
   if (loading) {
-    return <p>Loading recommendations...</p>;
+    return (
+      <section
+        className="mt-8"
+        aria-busy="true"
+        aria-label="Loading recommendations"
+      >
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-5">
+          {Array.from({ length: 10 }).map((_, i) => (
+            <MovieCardSkeleton key={i} />
+          ))}
+        </div>
+      </section>
+    );
   }
 
   if (error) {
@@ -49,55 +62,58 @@ const RecommendedMovies = ({ movieId }: RecommendedMoviesProps) => {
   }
 
   return (
-    <section className="mt-8">
-      <h2 className="text-2xl font-bold mb-5">Recommended Movies</h2>
-
+    <section className="mt-4">
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-5">
         {movies.map((movie) => {
           // Extract genres for this movie
-          const genres = (movie.genres || "")
-            .split(/\s+/)
-            .filter(
-              (genre) =>
-                genre !== "(no" && genre !== "genres" && genre !== "listed)",
-            );
+          const genres = movie.genres
+            .split("|")
+            .filter((genre) => genre !== "(no genres listed)");
 
           // Extract release year
           const releaseYear = movie.release_date
             ? movie.release_date.slice(0, 4)
             : null;
 
+          const hasRating =
+            movie.rating != null && Number.isFinite(Number(movie.rating));
           return (
             <Link
               key={movie.movie_id}
               to={`/movies/${movie.movie_id}`}
-              className="block rounded-lg overflow-hidden border shadow-sm hover:shadow-lg hover:scale-[1.02] transition-all duration-200"
+              className="flex flex-col overflow-hidden rounded-lg border border-[#D5D9DE] bg-white shadow-sm transition-all duration-200 hover:scale-[1.02] hover:shadow-lg"
             >
               {/* Movie Poster */}
-              <div className="aspect-[2/3] bg-gray-200">
+              <div className="aspect-[3/4] shrink-0 overflow-hidden bg-[#E0EDF7]">
                 <img
                   src={movie.poster_url || "/placeholder-movie.png"}
                   alt={movie.title}
+                  loading="lazy"
                   className="w-full h-full object-cover"
                 />
               </div>
 
               {/* Movie Information */}
-              <div className="p-3">
-                <h3 className="font-semibold line-clamp-2">{movie.title}</h3>
+              <div className="flex flex-1 flex-col p-3">
+                <h3 className="line-clamp-2 text-sm font-semibold text-primary">
+                  {movie.title}
+                </h3>
 
-                {/* Movie rating */}
-                {movie.rating != null &&
-                  Number.isFinite(Number(movie.rating)) && (
-                    <div className="right-2 top-2 flex items-center gap-1 rounded-md py-1.5 text-xs font-semibold text-[#242A30] backdrop-blur-sm">
+                <div className="mt-1.5 flex items-center gap-2 text-xs text-[#64717C]">
+                  {hasRating && (
+                    <div className="flex items-center gap-1 font-semibold text-[#242A30]">
                       <Star
                         size={16}
                         className="fill-yellow-400 text-yellow-400"
                       />
-
-                      <span>{Number(movie.rating).toFixed(1)}</span>
+                      {Number(movie.rating).toFixed(1)}
                     </div>
                   )}
+                  {hasRating && releaseYear && (
+                    <span aria-hidden="true">·</span>
+                  )}
+                  {releaseYear && <span>{releaseYear}</span>}
+                </div>
 
                 {/* Release Year */}
                 {releaseYear && (
@@ -105,7 +121,7 @@ const RecommendedMovies = ({ movieId }: RecommendedMoviesProps) => {
                 )}
 
                 {/* Genres */}
-                <div className="mt-2 flex flex-wrap gap-1">
+                <div className="mt-auto flex flex-wrap gap-1 pt-2">
                   {genres.slice(0, 2).map((genre) => (
                     <span
                       key={genre}
