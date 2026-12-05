@@ -4,6 +4,7 @@ import { Menu, X, Search, Heart, Bookmark, LogOut } from "lucide-react";
 
 import { cn } from "cn";
 import { useAuth } from "@/context/AuthContext";
+import OwlLogo from "@/components/custom/OwlLogo";
 
 const HeaderLayout = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -58,8 +59,9 @@ const HeaderLayout = () => {
         {/* Logo */}
         <Link
           to="/"
-          className="shrink-0 text-xl font-bold tracking-tight transition-opacity hover:opacity-80"
+          className="flex items-center gap-1 shrink-0 text-2xl font-bold tracking-tight transition-opacity hover:opacity-80"
         >
+          <OwlLogo variant="onPrimary" className="h-12 w-12" />
           WatchNext<span className="text-blue-300">.</span>
         </Link>
 
