@@ -17,13 +17,13 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=[
         "http://localhost:5173",
-        "https://movie-recommendation-system-topaz.vercel.app/",
+        "https://movie-recommendation-system-topaz.vercel.app",
         "https://movie-recommendation-system-git-main-sonuthapamagars-projects.vercel.app",
-        "https://movie-recommendation-system-gk4rd9713-sonuthapamagars-projects.vercel.app"
 ],
     allow_credentials=True,
     allow_headers=["*"],
-    allow_methods=["*"]
+    allow_methods=["*"],
+    allow_origin_regex=r"https://movie-recommendation-system-.*-sonuthapamagars-projects\.vercel\.app",
 )
 
 @app.get("/")
