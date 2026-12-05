@@ -17,7 +17,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=[
         "http://localhost:5173",
-        "movie-recommendation-system-topaz.vercel.app",
+        "https://movie-recommendation-system-topaz.vercel.app/",
         "https://movie-recommendation-system-git-main-sonuthapamagars-projects.vercel.app",
         "https://movie-recommendation-system-gk4rd9713-sonuthapamagars-projects.vercel.app"
 ],
