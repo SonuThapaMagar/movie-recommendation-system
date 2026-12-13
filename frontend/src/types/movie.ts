@@ -46,5 +46,6 @@ export interface PersonalizedRecommendedMovie {
 export interface PersonalizedRecommendationResponse {
   user_id: number;
   total: number;
+  recommendation_type: "popular" | "personalized";
   recommendations: PersonalizedRecommendedMovie[];
 }

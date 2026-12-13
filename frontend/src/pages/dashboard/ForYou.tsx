@@ -1,11 +1,15 @@
 import MovieCard from "@/components/custom/MovieCard";
+import MovieCardSkeleton from "@/components/custom/MovieCardSkeleton";
 import { recommendationService } from "@/services/recommendationService";
 import type { PersonalizedRecommendedMovie } from "@/types/movie";
-import { RefreshCw, Sparkles } from "lucide-react";
+import { Sparkles } from "lucide-react";
 import { useEffect, useState } from "react";
 
 const ForYou = () => {
   const [movies, setMovies] = useState<PersonalizedRecommendedMovie[]>([]);
+  const [recommendationType, setRecommendationType] = useState<
+    "popular" | "personalized" | null
+  >(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -18,7 +22,10 @@ const ForYou = () => {
         await recommendationService.getPersonalizedRecommendations();
 
       setMovies(response.data.recommendations);
+      setRecommendationType(response.data.recommendation_type);
     } catch (error) {
+      setMovies([]);
+      setRecommendationType(null);
       console.error("Failed to fetch personalized recommendations:", error);
       setError("Unable to load your recommendations. Please try again.");
     } finally {
@@ -43,24 +50,22 @@ const ForYou = () => {
         </div>
 
         <p className="max-w-2xl text-sm text-muted-foreground sm:text-base">
-          Discover movies selected for you based on your rating history and
-          preferences.
+          {recommendationType === "popular"
+            ? "Explore popular movies loved by the WatchNext community. Rate movies to receive personalized recommendations."
+            : "Discover movies selected for you based on your rating history and preferences."}
         </p>
       </section>
 
       {/* Loading state */}
       {isLoading && (
-        <div className="flex min-h-60 items-center justify-center">
-          <div className="text-center">
-            <RefreshCw
-              className="mx-auto mb-3 animate-spin text-primary"
-              size={30}
-            />
-
-            <p className="text-sm text-muted-foreground">
-              Finding movies you might love...
-            </p>
-          </div>
+        <div
+          className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5"
+          aria-busy="true"
+          aria-label="Loading movies"
+        >
+          {Array.from({ length: 20 }).map((_, i) => (
+            <MovieCardSkeleton key={i} />
+          ))}
         </div>
       )}
 
@@ -92,41 +97,37 @@ const ForYou = () => {
       )}
 
       {/* Recommendations */}
-      {!isLoading && !error && movies.length > 0 && (
-        <section>
-          <div className="mb-5 flex items-center justify-between">
-            <h2 className="text-lg font-semibold">Recommended for you</h2>
+      <section>
+        <div className="mb-5 flex items-center justify-between">
+          <h2 className="text-lg font-semibold">
+            {recommendationType === "popular"
+              ? "Popular Movies"
+              : "Recommended for you"}
+          </h2>
 
-            <span className="text-sm text-muted-foreground">
-              {movies.length} movies
-            </span>
-          </div>
-
+          <span className="text-sm text-muted-foreground">
+            {movies.length} movies
+          </span>
+        </div>
+        {!isLoading && !error && movies.length > 0 && (
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
             {movies.map((movie) => (
-              <div key={movie.movie_id} className="relative">
-                {/* Predicted rating */}
-                <div className="absolute right-2 top-2 z-10 rounded-md bg-black/80 px-2 py-1 text-xs font-semibold text-white">
-                  <span className="text-yellow-400">★</span>{" "}
-                  {movie.predicted_rating.toFixed(2)} predicted
-                </div>
-
-                <MovieCard
-                  movie={{
-                    movieId: movie.movie_id,
-                    title: movie.title,
-                    genres: movie.genres,
-                    poster_url: movie.poster_url,
-                    rating: movie.rating,
-                    overview: movie.overview,
-                    release_date: movie.release_date,
-                  }}
-                />
-              </div>
+              <MovieCard
+                key={movie.movie_id}
+                movie={{
+                  movieId: movie.movie_id,
+                  title: movie.title,
+                  genres: movie.genres,
+                  poster_url: movie.poster_url,
+                  rating: movie.rating,
+                  overview: movie.overview,
+                  release_date: movie.release_date,
+                }}
+              />
             ))}
           </div>
-        </section>
-      )}
+        )}
+      </section>
     </main>
   );
 };

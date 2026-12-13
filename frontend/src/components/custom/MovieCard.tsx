@@ -8,9 +8,15 @@ import { Link, useNavigate } from "react-router-dom";
 
 interface MovieCardProps {
   movie: Movie;
+  recommendationScore?: number;
+  recommendationLabel?: string;
 }
 
-const MovieCard = ({ movie }: MovieCardProps) => {
+const MovieCard = ({
+  movie,
+  // recommendationScore,
+  // recommendationLabel,
+}: MovieCardProps) => {
   const navigate = useNavigate();
 
   const { isAuthenticated } = useAuth();
@@ -153,7 +159,12 @@ const MovieCard = ({ movie }: MovieCardProps) => {
             {movie.rating != null && (
               <div className="flex items-center gap-1 font-semibold text-[#242A30]">
                 <Star size={16} className="fill-yellow-400 text-yellow-400" />
-                {movie.rating.toFixed(1)}
+                {typeof movie.rating === "number" &&
+                Number.isFinite(movie.rating)
+                  ? movie.rating.toFixed(1)
+                  : Number.isFinite(Number(movie.rating))
+                    ? Number(movie.rating).toFixed(1)
+                    : "N/A"}
               </div>
             )}
             {movie.rating != null && releaseYear && (

@@ -71,9 +71,9 @@ const HeaderLayout = () => {
             Home
           </NavLink>
 
-          <NavLink to="/movies" className={navLinkClass}>
+          {/* <NavLink to="/movies" className={navLinkClass}>
             Explore
-          </NavLink>
+          </NavLink> */}
 
           {isAuthenticated && (
             <>

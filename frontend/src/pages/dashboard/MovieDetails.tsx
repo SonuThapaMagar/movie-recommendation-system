@@ -6,6 +6,10 @@ import type { Movie } from "@/types/movie";
 import { ArrowLeft, Star } from "lucide-react";
 import RecommendedMovies from "@/components/custom/RecommendedMovies";
 import MovieDetailsSkeleton from "@/components/custom/MovieDetailsSkeleton";
+import { useAuth } from "@/context/AuthContext";
+import { ratingService } from "@/services/ratingService";
+import MovieRating from "@/components/custom/MovieRating";
+import { Button } from "@/components/ui/button";
 
 const MovieDetails = () => {
   // Get movie ID from URL
@@ -17,6 +21,13 @@ const MovieDetails = () => {
   // Loading and error states
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  const { isAuthenticated, isLoading: isAuthLoading } = useAuth();
+
+  const [userRating, setUserRating] = useState<number>(0);
+  const [isRatingDialogOpen, setIsRatingDialogOpen] = useState(false);
+  const [isRatingLoading, setIsRatingLoading] = useState(false);
+  const [ratingMessage, setRatingMessage] = useState<string | null>(null);
 
   useEffect(() => {
     const fetchMovie = async () => {
@@ -40,6 +51,53 @@ const MovieDetails = () => {
 
     fetchMovie();
   }, [movieId]);
+
+  useEffect(() => {
+    const fetchUserRating = async () => {
+      if (isAuthLoading || !movieId) return;
+
+      if (!isAuthenticated) {
+        setUserRating(0);
+        return;
+      }
+
+      try {
+        const response = await ratingService.getMovieRating(Number(movieId));
+        setUserRating(response.data.data.rating);
+      } catch (error: any) {
+        if (error.response?.status === 404) {
+          setUserRating(0);
+        } else {
+          console.error("Failed to load user rating:", error);
+        }
+      }
+    };
+
+    fetchUserRating();
+  }, [movieId, isAuthenticated, isAuthLoading]);
+
+  const handleRatingSubmit = async (rating: number) => {
+    if (!movie) return;
+
+    try {
+      setIsRatingLoading(true);
+      setRatingMessage(null);
+
+      await ratingService.createOrUpdateRating(movie.movieId, {
+        rating,
+      });
+
+      setUserRating(rating);
+      setRatingMessage("Your rating has been saved.");
+    } catch (error) {
+      console.error("Failed to submit rating:", error);
+      setRatingMessage("Unable to save your rating. Please try again.");
+
+      throw error;
+    } finally {
+      setIsRatingLoading(false);
+    }
+  };
 
   if (isLoading) {
     return <MovieDetailsSkeleton />;
@@ -117,7 +175,14 @@ const MovieDetails = () => {
               <div className="right-2 top-2 flex items-center gap-1 rounded-md py-1.5 text-sm font-semibold text-white backdrop-blur-sm">
                 <Star size={16} className="fill-yellow-400 text-yellow-400" />
 
-                <span>{movie.rating.toFixed(1)}</span>
+                <span>
+                  {typeof movie.rating === "number" &&
+                  Number.isFinite(movie.rating)
+                    ? movie.rating.toFixed(1)
+                    : Number.isFinite(Number(movie.rating))
+                      ? Number(movie.rating).toFixed(1)
+                      : "N/A"}
+                </span>
               </div>
             )}
             {/* Genres */}
@@ -138,6 +203,50 @@ const MovieDetails = () => {
             <p className="mt-2 max-w-2xl text-sm leading-7 text-white/85">
               {movie.overview || "No overview available."}
             </p>
+
+            {/* User Rating */}
+            <div className="mt-8">
+              <h2 className="mb-3 text-lg font-semibold">Your Rating</h2>
+
+              {isAuthLoading ? (
+                <p className="text-sm text-white/70">Checking account...</p>
+              ) : isAuthenticated ? (
+                <div>
+                  <Button
+                    variant="secondary"
+                    disabled={isRatingLoading}
+                    onClick={() => setIsRatingDialogOpen(true)}
+                  >
+                    <Star className="mr-2 h-4 w-4 fill-yellow-400 text-yellow-400" />
+                    {userRating > 0 ? "Change Rating" : "Rate this Movie"}
+                  </Button>
+
+                  {userRating > 0 && (
+                    <p className="mt-2 text-sm text-white/80">
+                      You rated this movie: {userRating}/5
+                    </p>
+                  )}
+
+                  {ratingMessage && (
+                    <p className="mt-2 text-sm text-white/80">
+                      {ratingMessage}
+                    </p>
+                  )}
+
+                  <MovieRating
+                    open={isRatingDialogOpen}
+                    onOpenChange={setIsRatingDialogOpen}
+                    currentRating={userRating}
+                    movieTitle={movie.title}
+                    onSubmit={handleRatingSubmit}
+                  />
+                </div>
+              ) : (
+                <Link to="/login" className="text-sm font-semibold underline">
+                  Login to rate this movie
+                </Link>
+              )}
+            </div>
           </div>
         </div>
       </section>
