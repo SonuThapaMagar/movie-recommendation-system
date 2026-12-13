@@ -15,14 +15,17 @@ router=APIRouter(prefix="/api/recommendations",tags=["Recommendations"])
 def get_user_recommendations(
     db:Session=Depends(get_db),
     current_user:User=Depends(get_current_user)):
-    recommendations=get_recommendation_for_user(
+    result = get_recommendation_for_user(
         db=db,
         user_id=current_user.id,
         top_n=10
     )
-    
+
+    recommendations = result["recommendations"]
+
     return {
         "user_id": current_user.id,
         "total": len(recommendations),
+        "recommendation_type": result["recommendation_type"],
         "recommendations": recommendations
     }

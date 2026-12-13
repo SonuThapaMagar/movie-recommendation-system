@@ -14,7 +14,7 @@ def create_rating(
         Movie.movie_id == movie_id
     ).first()
     
-    if not movie: return None, "Movie not found"
+    if not movie: return None,False, "Movie not found"
     
      # Check whether user has already rated this movie
     existing_rating = db.query(Rating).filter(

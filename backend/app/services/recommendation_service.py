@@ -205,7 +205,10 @@ def get_recommendation_for_user(db:Session,user_id:int,top_n:int=10):
                 "predicted_rating": round(float(average_rating), 2)
             })
 
-        return results
+        return {
+            "recommendation_type": "popular",
+            "recommendations": results
+        }
     
     
     #generate recommendation
