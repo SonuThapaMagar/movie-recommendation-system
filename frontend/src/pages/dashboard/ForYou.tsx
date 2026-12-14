@@ -26,8 +26,6 @@ const ForYou = () => {
     } catch (error) {
       setMovies([]);
       setRecommendationType(null);
-      console.error("Failed to fetch personalized recommendations:", error);
-      setError("Unable to load your recommendations. Please try again.");
     } finally {
       setIsLoading(false);
     }
@@ -97,19 +95,20 @@ const ForYou = () => {
       )}
 
       {/* Recommendations */}
-      <section>
-        <div className="mb-5 flex items-center justify-between">
-          <h2 className="text-lg font-semibold">
-            {recommendationType === "popular"
-              ? "Popular Movies"
-              : "Recommended for you"}
-          </h2>
+      {!isLoading && !error && movies.length > 0 && (
+        <section>
+          <div className="mb-5 flex items-center justify-between">
+            <h2 className="text-lg font-semibold">
+              {recommendationType === "popular"
+                ? "Popular Movies"
+                : "Recommended for you"}
+            </h2>
 
-          <span className="text-sm text-muted-foreground">
-            {movies.length} movies
-          </span>
-        </div>
-        {!isLoading && !error && movies.length > 0 && (
+            <span className="text-sm text-muted-foreground">
+              {movies.length} movies
+            </span>
+          </div>
+
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
             {movies.map((movie) => (
               <MovieCard
@@ -126,8 +125,8 @@ const ForYou = () => {
               />
             ))}
           </div>
-        )}
-      </section>
+        </section>
+      )}
     </main>
   );
 };
