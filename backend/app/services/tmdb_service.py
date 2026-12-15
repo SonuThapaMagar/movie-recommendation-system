@@ -42,10 +42,25 @@ def get_movie_details(title:str):
         results=response.json().get("results",[])
         
         if not results:
+            print(f"No TMDB results found for: {title}")
             return None
         
         #Get the first moving movie
         movie=results[0]
+        if year_match:
+            matching_movie = next(
+                (
+                    item for item in results
+                    if item.get("release_date", "").startswith(
+                        year_match.group(1)
+                    )
+                ),
+                None
+            )
+
+            if matching_movie:
+                movie = matching_movie
+
         poster_path=movie.get("poster_path")
                 
         return {

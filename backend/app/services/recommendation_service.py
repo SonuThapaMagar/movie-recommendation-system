@@ -234,14 +234,38 @@ def get_recommendation_for_user(db:Session,user_id:int,top_n:int=10):
     
     movies_by_id={movie.movie_id:movie for movie in movies}
     
-    results=[]
-    
-    for movie_id,predicted_rating in recommendations:
-        movie=movies_by_id.get(movie_id)
-        
-        if not movie: 
+    results = []
+    updated_movies = False
+
+    for movie_id, predicted_rating in recommendations:
+        movie = movies_by_id.get(movie_id)
+
+        if not movie:
             continue
-        
+
+        if (
+            not movie.poster_url
+            or not movie.overview
+            or movie.rating is None
+            or not movie.release_date
+        ):
+            details = get_movie_details(movie.title)
+
+            if details:
+                for field in [
+                    "poster_url",
+                    "overview",
+                    "rating",
+                    "release_date",
+                    "tmdb_id"
+                ]:
+                    value = details.get(field)
+
+                    if value is not None:
+                        setattr(movie, field, value)
+                        updated_movies = True
+
+        # IMPORTANT: This must be INSIDE the for loop.
         results.append({
             "movie_id": movie.movie_id,
             "title": movie.title,
@@ -250,12 +274,14 @@ def get_recommendation_for_user(db:Session,user_id:int,top_n:int=10):
             "overview": movie.overview,
             "rating": movie.rating,
             "release_date": movie.release_date,
-            "predicted_rating": round(
-                float(predicted_rating), 2
-            )
+            "predicted_rating": round(float(predicted_rating), 2)
         })
-    
+
+
+    if updated_movies:
+        db.commit()
+
     return {
-    "recommendation_type": "personalized",
-    "recommendations": results
-}
+        "recommendation_type": "personalized",
+        "recommendations": results
+    }

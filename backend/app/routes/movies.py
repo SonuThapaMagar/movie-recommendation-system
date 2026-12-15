@@ -10,7 +10,7 @@ router=APIRouter(prefix='/api/movies',tags=['Movies'])
 
 @router.get("/get_movies", response_model=MovieListResponse)
 def get_movies(
-    limit: int = Query(default=20, ge=1, le=100),
+    limit: int = Query(default=50, ge=1, le=100),
     skip: int = Query(default=0, ge=0),
     search: str | None = Query(default=None),
     genre: str | None = Query(default=None),
