@@ -221,7 +221,10 @@ def get_recommendation_for_user(db:Session,user_id:int,top_n:int=10):
     movie_ids=[movie_id for movie_id,predicted_rating in recommendations]
     
     if not movie_ids:
-        return []
+        return {
+        "recommendation_type": "personalized",
+        "recommendations": []
+    }
     
     movies=(
         db.query(Movie)
@@ -252,4 +255,7 @@ def get_recommendation_for_user(db:Session,user_id:int,top_n:int=10):
             )
         })
     
-    return results
+    return {
+    "recommendation_type": "personalized",
+    "recommendations": results
+}
