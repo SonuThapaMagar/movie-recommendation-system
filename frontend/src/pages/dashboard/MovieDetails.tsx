@@ -251,7 +251,7 @@ const MovieDetails = () => {
         </div>
       </section>
 
-      <section className="px-8 py-4">
+      <section className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8 py-4">
         <h2 className="font-bold text-xl">
           <span className="text-primary">Recommended</span> Movies
         </h2>

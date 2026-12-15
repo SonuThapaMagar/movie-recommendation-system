@@ -1,5 +1,8 @@
+import MoviePagination from "@/components/custom/MoviePagination";
+import { MOVIES_PER_PAGE } from "@/constant/genres.constant";
 import { useWatchlist } from "@/context/WatchlistContext";
-import { useState } from "react";
+import { Loader2, Trash } from "lucide-react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
 const Watchlist = () => {
@@ -7,6 +10,24 @@ const Watchlist = () => {
 
   const [removingId, setRemovingId] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  const [currentPage, setCurrentPage] = useState(1);
+
+  const totalPages = Math.ceil(watchlist.length / MOVIES_PER_PAGE);
+
+  // Get favorites for the current page
+  const paginatedWatchlist = watchlist.slice(
+    (currentPage - 1) * MOVIES_PER_PAGE,
+    currentPage * MOVIES_PER_PAGE,
+  );
+
+  useEffect(() => {
+    const lastPage = Math.max(1, Math.ceil(watchlist.length / MOVIES_PER_PAGE));
+
+    if (currentPage > lastPage) {
+      setCurrentPage(lastPage);
+    }
+  }, [watchlist.length, currentPage]);
 
   // Remove movie from watchlist
   const handleRemove = async (movieId: number) => {
@@ -33,7 +54,7 @@ const Watchlist = () => {
   }
 
   return (
-    <section className="container mx-auto min-h-[60vh] px-4 py-10">
+    <section className="mx-auto min-h-screen max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       <h1 className="mb-6 text-3xl font-bold">My Watchlist</h1>
 
       {error && (
@@ -61,58 +82,75 @@ const Watchlist = () => {
           </Link>
         </div>
       ) : (
-        /* Watchlist movies */
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-          {watchlist.map((item) => {
-            const movie = item.movie;
-            const movieId = movie.movie_id;
+        <>
+          {/* Watchlist movies */}
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
+            {paginatedWatchlist.map((item) => {
+              const movie = item.movie;
+              const movieId = movie.movie_id;
 
-            return (
-              <article
-                key={item.id}
-                className="overflow-hidden rounded-lg border bg-card shadow-sm"
-              >
-                <Link to={`/movies/${movieId}`}>
-                  {movie.poster_url ? (
-                    <img
-                      src={movie.poster_url}
-                      alt={movie.title}
-                      className="h-72 w-full object-cover"
-                    />
-                  ) : (
-                    <div className="flex h-72 items-center justify-center bg-muted text-muted-foreground">
-                      No poster available
-                    </div>
-                  )}
-                </Link>
-
-                <div className="space-y-3 p-4">
-                  <Link
-                    to={`/movies/${movieId}`}
-                    className="block font-semibold hover:underline"
-                  >
-                    {movie.title}
+              return (
+                <article
+                  key={item.id}
+                  className="flex flex-col overflow-hidden rounded-lg border bg-card shadow-sm"
+                >
+                  <Link to={`/movies/${movieId}`}>
+                    {movie.poster_url ? (
+                      <img
+                        src={movie.poster_url}
+                        alt={movie.title}
+                        className="aspect-[3/3] w-full object-cover"
+                      />
+                    ) : (
+                      <div className="flex aspect-[3/3] items-center justify-center bg-muted text-muted-foreground">
+                        No poster available
+                      </div>
+                    )}
                   </Link>
 
-                  <p className="text-sm text-muted-foreground">
-                    {movie.genres.split("|").join(", ")}
-                  </p>
+                  <div className="flex flex-1 flex-col gap-3 p-4">
+                    <Link
+                      to={`/movies/${movieId}`}
+                      className="line-clamp-2 font-semibold hover:underline"
+                    >
+                      {movie.title}
+                    </Link>
 
-                  <button
-                    type="button"
-                    onClick={() => handleRemove(movieId)}
-                    disabled={removingId === movieId}
-                    className="w-full rounded-md border border-red-500 px-4 py-2 text-sm text-red-500 transition hover:bg-red-500 hover:text-white disabled:opacity-50"
-                  >
-                    {removingId === movieId
-                      ? "Removing..."
-                      : "Remove from Watchlist"}
-                  </button>
-                </div>
-              </article>
-            );
-          })}
-        </div>
+                    <p className="text-sm text-muted-foreground">
+                      {movie.genres.split("|").join(", ")}
+                    </p>
+
+                    <button
+                      type="button"
+                      onClick={() => handleRemove(movieId)}
+                      disabled={removingId === movieId}
+                      className="mt-auto flex w-full items-center justify-center gap-2 rounded-md border border-red-600 py-2 text-sm text-red-600 transition hover:bg-red-600 hover:text-white cursor-pointer"
+                    >
+                      {removingId === movieId ? (
+                        <Loader2 size={16} className="animate-spin" />
+                      ) : (
+                        <Trash size={16} />
+                      )}
+                      {removingId === movieId
+                        ? "Removing..."
+                        : "Remove from Watchlist"}
+                    </button>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+          <p className="my-6 text-center text-sm text-muted-foreground">
+            Showing {(currentPage - 1) * MOVIES_PER_PAGE + 1}–
+            {Math.min(currentPage * MOVIES_PER_PAGE, watchlist.length)} of{" "}
+            {watchlist.length} favorites
+          </p>
+          <MoviePagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            onPageChange={setCurrentPage}
+          />
+        </>
       )}
     </section>
   );

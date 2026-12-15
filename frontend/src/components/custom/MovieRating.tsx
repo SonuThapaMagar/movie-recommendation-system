@@ -89,6 +89,7 @@ const MovieRating = ({
             variant="outline"
             onClick={() => onOpenChange(false)}
             disabled={isSubmitting}
+            className="cursor-pointer"
           >
             Cancel
           </Button>
@@ -96,6 +97,7 @@ const MovieRating = ({
           <Button
             onClick={handleSubmit}
             disabled={rating === 0 || isSubmitting}
+            className="cursor-pointer"
           >
             {isSubmitting ? "Submitting..." : "Submit Rating"}
           </Button>

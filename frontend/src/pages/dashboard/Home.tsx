@@ -1,8 +1,10 @@
 import MovieCard from "@/components/custom/MovieCard";
 import MovieCardSkeleton from "@/components/custom/MovieCardSkeleton";
+import MoviePagination from "@/components/custom/MoviePagination";
+import { genres, MOVIES_PER_PAGE } from "@/constant/genres.constant";
 import { movieServices } from "@/services/movieService";
 import type { Movie } from "@/types/movie";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 
 const Home = () => {
   // Store movies received from the api
@@ -16,6 +18,12 @@ const Home = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedGenre, setSelectedGenre] = useState("All");
 
+  // Pagination states
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalMovies, setTotalMovies] = useState(0);
+
+  const totalPages = Math.ceil(totalMovies / MOVIES_PER_PAGE);
+
   // Fetch movies
   useEffect(() => {
     const fetchMovies = async () => {
@@ -23,8 +31,15 @@ const Home = () => {
         setIsLoading(true);
         setError(null);
 
-        const response = await movieServices.getMovies(20);
+        const skip = (currentPage - 1) * MOVIES_PER_PAGE;
+        const response = await movieServices.getMovies(
+          MOVIES_PER_PAGE,
+          skip,
+          searchQuery.trim(),
+          selectedGenre,
+        );
         setMovies(response.data.movies);
+        setTotalMovies(response.data.count);
       } catch (err) {
         setError(err instanceof Error ? err.message : "Something went wrong");
       } finally {
@@ -32,34 +47,26 @@ const Home = () => {
       }
     };
     fetchMovies();
-  }, []);
+  }, [currentPage, searchQuery, selectedGenre]);
 
-  // Extract unique genres from fetched movies
-  const genres = useMemo(() => {
-    const allGenres = movies.flatMap((movie) =>
-      movie.genres.split("|").filter((genre) => genre !== "(no genres listed)"),
-    );
-    return ["All", ...new Set(allGenres)].sort((a, b) => {
-      if (a === "All") return -1;
-      if (b === "All") return 1;
-      return a.localeCompare(b);
-    });
-  }, [movies]);
+  // Handle page changes
+  const handlePageChange = (page: number) => {
+    if (page < 1 || page > totalPages) return;
 
-  // Filter movies based on search and selected genre
-  const filteredMovies = useMemo(() => {
-    return movies.filter((movie) => {
-      const matchesSearch = movie.title
-        .toLowerCase()
-        .includes(searchQuery.toLowerCase().trim());
+    setCurrentPage(page);
+  };
 
-      const matchesGenre =
-        selectedGenre === "All" ||
-        movie.genres.split("|").includes(selectedGenre);
+  // Reset pagination when search changes
+  const handleSearchChange = (value: string) => {
+    setSearchQuery(value);
+    setCurrentPage(1);
+  };
 
-      return matchesSearch && matchesGenre;
-    });
-  }, [movies, searchQuery, selectedGenre]);
+  // Reset pagination when genre changes
+  const handleGenreChange = (value: string) => {
+    setSelectedGenre(value);
+    setCurrentPage(1);
+  };
 
   return (
     <>
@@ -97,14 +104,14 @@ const Home = () => {
               type="search"
               placeholder="Search movies by title..."
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              onChange={(e) => handleSearchChange(e.target.value)}
               className="w-full rounded-md border border-[#D5D9DE] bg-white px-4 py-3 text-sm text-[#242A30] outline-none focus:border-primary sm:flex-1"
             />
 
             {/* Genre dropdown */}
             <select
               value={selectedGenre}
-              onChange={(e) => setSelectedGenre(e.target.value)}
+              onChange={(e) => handleGenreChange(e.target.value)}
               className="w-full rounded-md border border-[#D5D9DE] bg-white px-4 py-3 text-sm text-[#242A30] outline-none focus:border-primary sm:w-52 cursor-pointer"
             >
               {genres.map((genre) => (
@@ -138,12 +145,28 @@ const Home = () => {
                 Find <span className="text-primary">Movies</span> To Watch
               </h3>
 
-              {filteredMovies.length > 0 ? (
-                <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 my-4">
-                  {filteredMovies.map((movie) => (
-                    <MovieCard key={movie.movieId} movie={movie} />
-                  ))}
-                </div>
+              {movies.length > 0 ? (
+                <>
+                  <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 my-4">
+                    {movies.map((movie) => (
+                      <MovieCard key={movie.movieId} movie={movie} />
+                    ))}
+                  </div>
+
+                  {/* Pagination information */}
+                  <p className="mb-4 text-center text-sm text-[#64717C]">
+                    Showing {(currentPage - 1) * MOVIES_PER_PAGE + 1}–
+                    {Math.min(currentPage * MOVIES_PER_PAGE, totalMovies)} of{" "}
+                    {totalMovies} movies
+                  </p>
+
+                  {/* Pagination controls */}
+                  <MoviePagination
+                    currentPage={currentPage}
+                    totalPages={totalPages}
+                    onPageChange={handlePageChange}
+                  />
+                </>
               ) : (
                 <div className="rounded-lg bg-white px-4 py-12 text-center">
                   <p className="font-medium text-[#242A30]">No movies found</p>
