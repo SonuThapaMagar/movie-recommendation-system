@@ -1,3 +1,4 @@
+import FeaturedMoviesCarousel from "@/components/custom/FeaturedMoviesCarousel";
 import MovieCard from "@/components/custom/MovieCard";
 import MovieCardSkeleton from "@/components/custom/MovieCardSkeleton";
 import MoviePagination from "@/components/custom/MoviePagination";
@@ -9,6 +10,8 @@ import { useEffect, useState } from "react";
 const Home = () => {
   // Store movies received from the api
   const [movies, setMovies] = useState<Movie[]>([]);
+  const [featuredMovies, setFeaturedMovies] = useState<Movie[]>([]);
+  const [isFeaturedLoading, setIsFeaturedLoading] = useState(true);
 
   //Loading and error state
   const [isLoading, setIsLoading] = useState(true);
@@ -68,25 +71,34 @@ const Home = () => {
     setCurrentPage(1);
   };
 
+  useEffect(() => {
+    const fetchFeaturedMovies = async () => {
+      try {
+        const response = await movieServices.getMovies(5, 0);
+        setFeaturedMovies(response.data.movies);
+      } catch (error) {
+        console.error("Failed to fetch featured movies:", error);
+      } finally {
+        setIsFeaturedLoading(false);
+      }
+    };
+
+    fetchFeaturedMovies();
+  }, []);
+
   return (
     <>
       <div className="w-full">
         {/* Hero section */}
-        <section className="bg-white px-4 py-12 sm:py-16 lg:py-20">
-          <div className="mx-auto max-w-7xl text-center">
-            <h1 className="text-3xl font-bold text-[#242A30] sm:text-4xl lg:text-5xl">
-              Discover Movies You'll Love
-            </h1>
-
-            <p className="mx-auto mt-4 max-w-2xl text-sm text-[#64717C] sm:text-base">
-              Explore movies, discover new favorites, and get personalized
-              recommendations based on your interests.
-            </p>
-          </div>
+        <section className="mx-auto max-w-7xl px-4 py-4 sm:px-6 sm:py-10 lg:px-8">
+          <FeaturedMoviesCarousel
+            movies={featuredMovies}
+            isLoading={isFeaturedLoading}
+          />
         </section>
 
         {/* Popular movies section */}
-        <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+        <section className="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
           <div className="mb-6">
             <h2 className="text-xl font-bold text-[#242A30] sm:text-2xl">
               Popular Movies
