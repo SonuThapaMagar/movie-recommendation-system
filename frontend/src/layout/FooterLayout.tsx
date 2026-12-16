@@ -1,5 +1,4 @@
 import { Link } from "react-router-dom";
-import { Heart } from "lucide-react";
 import OwlLogo from "@/components/custom/OwlLogo";
 import { useAuth } from "@/context/AuthContext";
 
