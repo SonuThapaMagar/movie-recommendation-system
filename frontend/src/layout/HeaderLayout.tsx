@@ -97,7 +97,7 @@ const HeaderLayout = () => {
         {/* Desktop search and authentication */}
         <div className="hidden items-center gap-4 lg:flex">
           {/* Search */}
-          <form
+          {/* <form
             onSubmit={handleSearch}
             role="search"
             className="flex w-52 items-center rounded-lg border border-white/20 bg-white/10 transition-colors focus-within:border-white/50 lg:w-64"
@@ -118,7 +118,7 @@ const HeaderLayout = () => {
             >
               <Search size={18} />
             </button>
-          </form>
+          </form> */}
 
           {/* Authentication */}
           {isLoading ? (
@@ -142,7 +142,7 @@ const HeaderLayout = () => {
             <div className="flex items-center gap-2">
               <Link
                 to="/login"
-                className="rounded-lg px-3 py-2 text-sm font-medium transition-colors hover:bg-white/10"
+                className="rounded-lg px-3 py-2 text-sm border border-bg font-medium transition-colors hover:bg-white/10"
               >
                 Login
               </Link>
