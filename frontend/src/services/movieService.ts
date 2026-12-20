@@ -22,4 +22,7 @@ export const movieServices = {
   },
 
   getMovieById: (movieId: number) => api.get<Movie>(`/api/movies/${movieId}`),
+
+  getPopularMovies: (limit: number = 20, skip: number = 0) =>
+    api.get<MovieResponse>(`/api/movies/popular?limit=${limit}&skip=${skip}`),
 };

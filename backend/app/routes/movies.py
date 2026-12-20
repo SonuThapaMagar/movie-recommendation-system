@@ -2,7 +2,7 @@ from fastapi import APIRouter,Query,HTTPException,Depends
 from sqlalchemy.orm import Session
 
 from app.database.database import get_db
-from app.services.movie_service import (get_all_movies,get_movie_by_id)
+from app.services.movie_service import (get_all_movies,get_movie_by_id,get_popular_movies)
 from app.services.recommendation_service import (get_movie_recommendations)
 from app.schemas.movie import (MovieResponse,MovieListResponse)
 
@@ -22,6 +22,19 @@ def get_movies(
         skip=skip,
         search=search,
         genre=genre
+    )
+    
+# Get popular movies
+@router.get("/popular", response_model=MovieListResponse)
+def popular_movies(
+    limit: int = Query(default=20, ge=1, le=100),
+    skip: int = Query(default=0, ge=0),
+    db: Session = Depends(get_db)
+):
+    return get_popular_movies(
+        db=db,
+        limit=limit,
+        skip=skip
     )
     
 #Get movie by id
@@ -51,3 +64,4 @@ def recommend_movies(movie_id:int,top_n:int=Query(default=10,ge=1,le=50),db:Sess
         "count": len(recommendations),
         "recommendations": recommendations
     }
+    
