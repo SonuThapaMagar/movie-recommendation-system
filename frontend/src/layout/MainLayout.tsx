@@ -1,6 +1,7 @@
 import HeaderLayout from "./HeaderLayout";
 import FooterLayout from "./FooterLayout";
 import { Outlet } from "react-router-dom";
+import BackToTopButton from "@/components/custom/BackToTopButton";
 
 function MainLayout() {
   return (
@@ -15,6 +16,7 @@ function MainLayout() {
 
       {/* Website footer */}
       <FooterLayout />
+      <BackToTopButton />
     </div>
   );
 }

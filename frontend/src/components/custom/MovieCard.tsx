@@ -155,35 +155,40 @@ const MovieCard = ({
             {movie.title}
           </h3>
 
-          <div className="mt-1.5 flex items-center gap-2 text-xs text-[#64717C]">
-            {movie.rating != null && (
-              <div className="flex items-center gap-1 font-semibold text-[#242A30]">
-                <Star size={16} className="fill-yellow-400 text-yellow-400" />
-                {typeof movie.rating === "number" &&
-                Number.isFinite(movie.rating)
-                  ? movie.rating.toFixed(1)
-                  : Number.isFinite(Number(movie.rating))
-                    ? Number(movie.rating).toFixed(1)
-                    : "N/A"}
-              </div>
-            )}
-            {movie.rating != null && releaseYear && (
-              <span aria-hidden="true">·</span>
-            )}
-            {/* Release year */}
-            {releaseYear && <span>{releaseYear}</span>}
-          </div>
+          <div className="mt-auto">
+            {/* Rating + year */}
+            <div className="mt-1.5 flex min-h-5 items-center gap-2 text-xs text-[#64717C]">
+              {movie.rating != null && (
+                <div className="flex items-center gap-1 font-semibold text-[#242A30]">
+                  <Star size={16} className="fill-yellow-400 text-yellow-400" />
+                  {typeof movie.rating === "number" &&
+                  Number.isFinite(movie.rating)
+                    ? movie.rating.toFixed(1)
+                    : Number.isFinite(Number(movie.rating))
+                      ? Number(movie.rating).toFixed(1)
+                      : "N/A"}
+                </div>
+              )}
 
-          {/* Genres */}
-          <div className="mt-auto flex flex-wrap gap-1 pt-2">
-            {genres.slice(0, 2).map((genre) => (
-              <span
-                key={genre}
-                className="rounded bg-[#E0EDF7] px-2 py-1 text-xs text-[#00619D]"
-              >
-                {genre}
-              </span>
-            ))}
+              {movie.rating != null && releaseYear && (
+                <span aria-hidden="true">·</span>
+              )}
+
+              {/* Release year */}
+              {releaseYear && <span>{releaseYear}</span>}
+            </div>
+
+            {/* Genres */}
+            <div className="flex min-h-8 flex-wrap gap-1 pt-2">
+              {genres.slice(0, 2).map((genre) => (
+                <span
+                  key={genre}
+                  className="rounded bg-[#E0EDF7] px-2 py-1 text-xs text-[#00619D]"
+                >
+                  {genre}
+                </span>
+              ))}
+            </div>
           </div>
         </div>
       </Link>
