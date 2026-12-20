@@ -10,6 +10,15 @@ export interface Movie {
   release_date?: string | null;
 }
 
+export type MovieFilters = {
+  yearFrom?: number;
+  yearTo?: number;
+  minRating?: number;
+  maxRating?: number;
+  sortBy?: "movie_id" | "title" | "rating" | "release_date";
+  sortOrder?: "asc" | "desc";
+};
+
 export interface MovieResponse {
   count: number;
   movies: Movie[];

@@ -1,5 +1,5 @@
 from sqlalchemy.orm import Session
-from sqlalchemy import func
+from sqlalchemy import func, cast, Float, Integer, case
 from app.models.movie import Movie
 from app.models.rating import Rating
 from app.services.tmdb_service import get_movie_details
@@ -36,29 +36,112 @@ def _movie_to_dict(movie:Movie):
         
     return movie_data
 
-#Get all movies
-def get_all_movies(db:Session,limit:int=20,skip:int=0,search:str|None=None,genre:str|None=None):
-        
-    query=db.query(Movie)
-    
-    #Search movie by title
-    if search:query=query.filter(Movie.title.ilike(f"%{search}%"))
-    
-    #Filter movie by genre
-    if genre:query=query.filter(Movie.genres.ilike(f"%{genre}%"))
-        
-    # Count matching movies before pagination.
-    total_count=query.with_entities(func.count(Movie.movie_id)).scalar()
-    
-    # Apply sorting, skipping, and limiting
-    movies=(query.order_by(Movie.movie_id).offset(skip).limit(limit).all())
-    movie_data = [_movie_to_dict(movie) for movie in movies ]
-        
+# Get all movies with advanced filtering, sorting, and pagination
+def get_all_movies(
+    db: Session,
+    limit: int = 20,
+    skip: int = 0,
+    search: str | None = None,
+    genre: str | None = None,
+    year_from: int | None = None,
+    year_to: int | None = None,
+    min_rating: float | None = None,
+    max_rating: float | None = None,
+    sort_by: str = "movie_id",
+    sort_order: str = "asc"
+):
+    query = db.query(Movie)
+
+    # 1. Search movies by title
+    if search:
+        query = query.filter(
+            Movie.title.ilike(f"%{search}%")
+        )
+
+    # 2. Filter movies by genre
+    if genre:
+        query = query.filter(
+            Movie.genres.ilike(f"%{genre}%")
+        )
+
+    # 3. Extract release year safely
+    # Only consider release dates beginning with a four-digit year.
+    year_expression = case(
+        (
+            Movie.release_date.op("~")(r"^[0-9]{4}"),
+            cast(func.substring(Movie.release_date, 1, 4), Integer)
+        ),
+        else_=None
+    )
+
+    if year_from is not None:
+        query = query.filter(
+            year_expression >= year_from
+        )
+
+    if year_to is not None:
+        query = query.filter(
+            year_expression <= year_to
+        )
+
+    # 4. Convert text rating into a numeric value safely
+    rating_expression = case(
+        (
+            Movie.rating.op("~")(r"^[0-9]+(\.[0-9]+)?$"),
+            cast(Movie.rating, Float)
+        ),
+        else_=None
+    )
+
+    if min_rating is not None:
+        query = query.filter(
+            rating_expression >= min_rating
+        )
+
+    if max_rating is not None:
+        query = query.filter(
+            rating_expression <= max_rating
+        )
+
+    # 5. Count matching movies before pagination
+    total_count = query.count()
+
+    # 6. Define allowed sorting columns
+    sort_columns = {
+        "movie_id": Movie.movie_id,
+        "title": Movie.title,
+        "rating": rating_expression,
+        "release_date": Movie.release_date
+    }
+
+    # Use movie_id if an unsupported sort option is provided
+    sort_column = sort_columns.get(sort_by, Movie.movie_id)
+
+    # Apply ascending or descending order
+    if sort_order.lower() == "desc":
+        query = query.order_by(sort_column.desc().nullslast())
+    else:
+        query = query.order_by(sort_column.asc().nullslast())
+
+    # 7. Apply pagination
+    movies = (
+        query
+        .offset(skip)
+        .limit(limit)
+        .all()
+    )
+
+    # 8. Convert SQLAlchemy objects into response dictionaries
+    movie_data = [
+        _movie_to_dict(movie)
+        for movie in movies
+    ]
+
     return {
         "count": total_count,
         "movies": movie_data
     }
-
+    
 #Get movie by id
 def get_movie_by_id(db:Session,movie_id:int):
     

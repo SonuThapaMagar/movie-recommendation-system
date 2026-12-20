@@ -9,6 +9,7 @@ import Favorites from "@/pages/dashboard/Favorites";
 import Watchlist from "@/pages/dashboard/Watchlist";
 import ForYou from "@/pages/dashboard/ForYou";
 import Popular from "@/pages/dashboard/Popular";
+import Explore from "@/pages/dashboard/Explore";
 
 export const router = createBrowserRouter([
   {
@@ -17,6 +18,7 @@ export const router = createBrowserRouter([
       // Public routes
       { path: "/", element: <Home /> },
       { path: "/dashboard", element: <Home /> },
+      { path: "/explore", element: <Explore /> },
       { path: "/popular", element: <Popular /> },
       {
         path: "/movies/:movieId",

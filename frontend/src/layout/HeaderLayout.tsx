@@ -11,6 +11,8 @@ import {
   Star,
   Sparkles,
   House,
+  LocateIcon,
+  MapIcon,
 } from "lucide-react";
 
 import { cn } from "cn";
@@ -83,6 +85,11 @@ const HeaderLayout = () => {
           <NavLink to="/" end className={navLinkClass}>
             <House size={17} />
             Home
+          </NavLink>
+
+          <NavLink to="/explore" className={navLinkClass}>
+            <MapIcon size={17} />
+            Explore
           </NavLink>
 
           <NavLink to="/popular" className={navLinkClass}>
@@ -220,6 +227,11 @@ const HeaderLayout = () => {
             <NavLink to="/" end className={navLinkClass}>
               <House size={18} />
               Home
+            </NavLink>
+
+            <NavLink to="/explore" className={navLinkClass}>
+              <MapIcon size={18} />
+              Explore
             </NavLink>
 
             <NavLink to="/popular" className={navLinkClass}>
