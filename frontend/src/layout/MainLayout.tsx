@@ -2,6 +2,7 @@ import HeaderLayout from "./HeaderLayout";
 import FooterLayout from "./FooterLayout";
 import { Outlet } from "react-router-dom";
 import BackToTopButton from "@/components/custom/BackToTopButton";
+import CustomCursor from "@/components/custom/CustomCursor";
 
 function MainLayout() {
   return (
@@ -17,6 +18,7 @@ function MainLayout() {
       {/* Website footer */}
       <FooterLayout />
       <BackToTopButton />
+      <CustomCursor />
     </div>
   );
 }
