@@ -11,7 +11,6 @@ import {
   Star,
   Sparkles,
   House,
-  LocateIcon,
   MapIcon,
 } from "lucide-react";
 

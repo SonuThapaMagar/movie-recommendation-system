@@ -2,7 +2,7 @@ import HeaderLayout from "./HeaderLayout";
 import FooterLayout from "./FooterLayout";
 import { Outlet } from "react-router-dom";
 import BackToTopButton from "@/components/custom/BackToTopButton";
-import CustomCursor from "@/components/custom/CustomCursor";
+import VoiceAssistant from "@/components/custom/VoiceAssistant";
 
 function MainLayout() {
   return (
@@ -17,8 +17,8 @@ function MainLayout() {
 
       {/* Website footer */}
       <FooterLayout />
+      <VoiceAssistant />
       <BackToTopButton />
-      <CustomCursor />
     </div>
   );
 }
