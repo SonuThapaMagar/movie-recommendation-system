@@ -185,7 +185,7 @@ export default function VoiceAssistant() {
             <button
               type="button"
               onClick={endCall}
-              className="cursor-pointer rounded-full bg-destructive px-4 py-2 text-sm text-destructive-foreground"
+              className="cursor-pointer rounded-full bg-destructive px-4 py-2 text-sm text-white"
             >
               End
             </button>
