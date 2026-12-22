@@ -1,6 +1,7 @@
 import MoviePagination from "@/components/common/MoviePagination";
 import { MOVIES_PER_PAGE } from "@/constant/genres.constant";
 import { useWatchlist } from "@/context/WatchlistContext";
+import { getErrorMessage, notify } from "@/lib/notify";
 import { Loader2, Trash } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
@@ -31,14 +32,16 @@ const Watchlist = () => {
 
   // Remove movie from watchlist
   const handleRemove = async (movieId: number) => {
+    const title = watchlist.find((w) => w.movie.movie_id === movieId)?.movie
+      .title;
     try {
       setRemovingId(movieId);
       setError(null);
 
       await removeFromWatchlist(movieId);
+      notify.info("Removed from watchlist", title);
     } catch (err) {
-      console.error("Failed to remove movie:", err);
-      setError("Unable to remove movie. Please try again.");
+      notify.error("Could not remove movie", getErrorMessage(err));
     } finally {
       setRemovingId(null);
     }

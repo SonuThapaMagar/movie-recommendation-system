@@ -48,7 +48,7 @@ const HeaderLayout = () => {
   // Shared navigation styling.
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
     cn(
-      "flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium",
+      "flex items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium lg:px-2 xl:px-3",
       "transition-colors duration-200",
       isActive
         ? "bg-white/15 text-white"
@@ -72,37 +72,37 @@ const HeaderLayout = () => {
           WatchNext<span className="text-blue-300">.</span>
         </Link>
 
-        {/* Desktop Navigation */}
-        <div className="hidden items-center gap-1 xl:flex">
+        {/* Desktop Navigation: text only at lg, icons added at xl */}
+        <div className="hidden items-center gap-1 lg:flex">
           <NavLink to="/" end className={navLinkClass}>
-            <House size={17} />
+            <House size={17} className="hidden xl:block" />
             Home
           </NavLink>
 
           <NavLink to="/explore" className={navLinkClass}>
-            <MapIcon size={17} />
+            <MapIcon size={17} className="hidden xl:block" />
             Explore
           </NavLink>
 
           <NavLink to="/popular" className={navLinkClass}>
-            <Star size={17} />
+            <Star size={17} className="hidden xl:block" />
             Popular
           </NavLink>
 
           {isAuthenticated && (
             <>
               <NavLink to="/for-you" className={navLinkClass}>
-                <Sparkles size={17} />
+                <Sparkles size={17} className="hidden xl:block" />
                 For You
               </NavLink>
 
               <NavLink to="/favorites" className={navLinkClass}>
-                <Heart size={17} />
+                <Heart size={17} className="hidden xl:block" />
                 Favorites
               </NavLink>
 
               <NavLink to="/watchlist" className={navLinkClass}>
-                <Bookmark size={17} />
+                <Bookmark size={17} className="hidden xl:block" />
                 Watchlist
               </NavLink>
             </>
@@ -113,7 +113,7 @@ const HeaderLayout = () => {
         <form
           onSubmit={handleSearch}
           role="search"
-          className="hidden w-48 items-center rounded-lg border border-white/20 bg-white/10 transition-colors focus-within:border-white/50 focus-within:bg-white/15 md:flex lg:w-56"
+          className="hidden w-40 items-center rounded-lg border border-white/20 bg-white/10 transition-colors focus-within:border-white/50 focus-within:bg-white/15 lg:flex xl:w-56"
         >
           <input
             type="search"
@@ -134,35 +134,37 @@ const HeaderLayout = () => {
         </form>
 
         {/* Desktop Authentication */}
-        <div className="hidden shrink-0 items-center gap-3 xl:flex">
-          {isLoading ? (
-            <span className="text-sm text-white/70">Loading...</span>
-          ) : !isAuthenticated ? (
-            <>
-              <Link
-                to="/login"
-                className="rounded-lg border border-white/30 px-3 py-2 text-sm font-medium transition-colors hover:bg-white/10"
-              >
-                Login
-              </Link>
+        {!isLoading && !isAuthenticated && (
+          <div className="hidden shrink-0 items-center gap-3 lg:flex">
+            <Link
+              to="/login"
+              className="rounded-lg border border-white/30 px-3 py-2 text-sm font-medium transition-colors hover:bg-white/10"
+            >
+              Login
+            </Link>
 
-              <Link
-                to="/register"
-                className="rounded-lg bg-white px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-white/90"
-              >
-                Sign Up
-              </Link>
-            </>
-          ) : null}
-        </div>
+            <Link
+              to="/register"
+              className="rounded-lg bg-white px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-white/90"
+            >
+              Sign Up
+            </Link>
+          </div>
+        )}
 
-        {isAuthenticated && <UserMenu />}
+        {isLoading && (
+          <div
+            aria-hidden="true"
+            className="h-10 w-10 shrink-0 animate-pulse rounded-full bg-white/20"
+          />
+        )}
+        {!isLoading && isAuthenticated && <UserMenu />}
 
         {/* Mobile / Tablet Menu Toggle */}
         <button
           type="button"
           onClick={() => setIsMenuOpen((previous) => !previous)}
-          className="rounded-lg p-2 transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white xl:hidden"
+          className="rounded-lg p-2 transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white lg:hidden"
           aria-label={isMenuOpen ? "Close menu" : "Open menu"}
           aria-expanded={isMenuOpen}
           aria-controls="mobile-navigation"
@@ -175,7 +177,7 @@ const HeaderLayout = () => {
       {isMenuOpen && (
         <div
           id="mobile-navigation"
-          className="border-t border-white/15 px-4 py-4 xl:hidden sm:px-6"
+          className="border-t border-white/15 px-4 py-4 sm:px-6 lg:hidden"
         >
           <div className="mx-auto flex max-w-7xl flex-col gap-2">
             {/* Mobile Search */}

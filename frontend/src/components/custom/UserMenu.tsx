@@ -19,6 +19,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { notify } from "@/lib/notify";
 
 export default function UserMenu() {
   const { user, logout } = useAuth();
@@ -30,6 +31,7 @@ export default function UserMenu() {
   const handleLogout = () => {
     logout();
     navigate("/login");
+    notify.info("You've been logged out successfully");
   };
 
   return (

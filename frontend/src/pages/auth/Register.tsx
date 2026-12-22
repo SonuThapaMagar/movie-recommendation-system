@@ -1,9 +1,9 @@
 import { authService } from "@/services/authService";
-import axios from "axios";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import registerImg from "@/assets/loginImg.png";
+import { getErrorMessage, notify } from "@/lib/notify";
 
 const Register = () => {
   const navigate = useNavigate();
@@ -25,21 +25,12 @@ const Register = () => {
         email,
         password,
       });
-
+      notify.success("Account created", "Please log in to continue.");
       navigate("/login", {
         state: { message: "Account created successfully. Please log in." },
       });
     } catch (err: unknown) {
-      if (axios.isAxiosError(err)) {
-        const message =
-          err.response?.data?.detail?.message ||
-          err.response?.data?.message ||
-          "Registration failed. Please try again.";
-
-        setError(message);
-      } else {
-        setError("Something went wrong. Please try again.");
-      }
+      setError(getErrorMessage(err, "Registration failed."));
     } finally {
       setIsLoading(false);
     }

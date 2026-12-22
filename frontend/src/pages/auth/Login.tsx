@@ -1,9 +1,9 @@
 import { useAuth } from "@/context/AuthContext";
-import axios from "axios";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import loginImg from "@/assets/loginImg.png";
+import { getErrorMessage, notify } from "@/lib/notify";
 
 const Login = () => {
   const navigate = useNavigate();
@@ -24,31 +24,10 @@ const Login = () => {
         email,
         password,
       });
-
+      notify.success("Login Successful");
       navigate("/");
     } catch (err: unknown) {
-      console.error("Login error:", err);
-
-      if (axios.isAxiosError(err)) {
-        const responseData = err.response?.data as
-          | {
-              message?: string;
-              detail?: {
-                message?: string;
-              };
-            }
-          | undefined;
-
-        const message =
-          responseData?.detail?.message ||
-          responseData?.message ||
-          err.message ||
-          "Something went wrong. Please try again.";
-
-        setError(message);
-      } else {
-        setError("Something went wrong. Please try again.");
-      }
+      setError(getErrorMessage(err, "Something went wrong. Please try again."));
     } finally {
       setIsLoading(false);
     }

@@ -1,7 +1,7 @@
 import MoviePagination from "@/components/common/MoviePagination";
 import { MOVIES_PER_PAGE } from "@/constant/genres.constant";
 import { useFavorites } from "@/context/FavoritesContext";
-import axios from "axios";
+import { getErrorMessage, notify } from "@/lib/notify";
 import { Loader2, Trash } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
@@ -29,17 +29,14 @@ const Favorites = () => {
 
   // Remove a movie from favorites
   const handleRemoveFavorite = async (movieId: number) => {
+    const title = favorites.find((f) => f.movie.movie_id === movieId)?.movie
+      .title;
     try {
       setRemovingId(movieId);
       await removeFavorite(movieId);
+      notify.info("Removed from favorites", title);
     } catch (error) {
-      console.error("Failed to remove favorite:", error);
-
-      if (axios.isAxiosError(error)) {
-        alert(error.response?.data?.message || "Failed to remove this movie.");
-      } else {
-        alert("Something went wrong. Please try again.");
-      }
+      notify.error("Could not remove movie", getErrorMessage(error));
     } finally {
       setRemovingId(null);
     }

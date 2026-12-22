@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { isAxiosError } from "axios";
 
 import MovieCard from "@/components/custom/MovieCard";
 import MovieCardSkeleton from "@/components/common/MovieCardSkeleton";
@@ -8,6 +9,33 @@ import { genres, MOVIES_PER_PAGE } from "@/constant/genres.constant";
 import { movieServices } from "@/services/movieService";
 
 import type { Movie, MovieFilters } from "@/types/movie";
+import { useDebounce } from "@/hooks/useDebounce";
+import { Search } from "lucide-react";
+
+const MIN_YEAR = 1800;
+const MAX_YEAR = 2100;
+
+const MIN_RATING_OPTIONS = ["5", "6", "7", "7.5", "8", "8.5", "9"];
+const MAX_RATING_OPTIONS = ["6", "7", "7.5", "8", "8.5", "9", "10"];
+
+// Returns a message if the year range is invalid, otherwise null
+const getYearError = (from: string, to: string) => {
+  const isOutOfRange = (value: string) => {
+    if (!value) return false; // empty means "no filter"
+    const year = Number(value);
+    return !Number.isInteger(year) || year < MIN_YEAR || year > MAX_YEAR;
+  };
+
+  if (isOutOfRange(from) || isOutOfRange(to)) {
+    return `Enter a year between ${MIN_YEAR} and ${MAX_YEAR}.`;
+  }
+
+  if (from && to && Number(from) > Number(to)) {
+    return `"From" year cannot be later than "To" year.`;
+  }
+
+  return null;
+};
 
 const Explore = () => {
   // Movie data
@@ -41,8 +69,20 @@ const Explore = () => {
 
   const totalPages = Math.ceil(totalMovies / MOVIES_PER_PAGE);
 
+  const debouncedSearch = useDebounce(searchQuery);
+  const debouncedYearFrom = useDebounce(yearFrom);
+  const debouncedYearTo = useDebounce(yearTo);
+
+  // Derived from state, so it needs no useState of its own
+  const yearError = getYearError(debouncedYearFrom, debouncedYearTo);
+
   // Fetch movies
   useEffect(() => {
+    // Don't send a request we already know the API will reject
+    if (yearError) return;
+
+    let cancelled = false; // set to true when this request becomes outdated
+
     const fetchMovies = async () => {
       try {
         setIsLoading(true);
@@ -51,8 +91,8 @@ const Explore = () => {
         const skip = (currentPage - 1) * MOVIES_PER_PAGE;
 
         const filters: MovieFilters = {
-          yearFrom: yearFrom ? Number(yearFrom) : undefined,
-          yearTo: yearTo ? Number(yearTo) : undefined,
+          yearFrom: debouncedYearFrom ? Number(debouncedYearFrom) : undefined,
+          yearTo: debouncedYearTo ? Number(debouncedYearTo) : undefined,
           minRating: minRating ? Number(minRating) : undefined,
           maxRating: maxRating ? Number(maxRating) : undefined,
           sortBy,
@@ -62,31 +102,46 @@ const Explore = () => {
         const response = await movieServices.getMovies(
           MOVIES_PER_PAGE,
           skip,
-          searchQuery,
+          debouncedSearch.trim(),
           selectedGenre,
           filters,
         );
-
+        if (cancelled) return; // a newer request replaced this one
         setMovies(response.data.movies);
         setTotalMovies(response.data.count);
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Something went wrong");
+        if (cancelled) return;
+
+        // Prefer the backend's message over Axios's generic one
+        const apiMessage = isAxiosError<{ message?: string }>(err)
+          ? err.response?.data?.message
+          : undefined;
+
+        setError(
+          apiMessage ??
+            (err instanceof Error ? err.message : "Something went wrong"),
+        );
       } finally {
-        setIsLoading(false);
+        if (!cancelled) setIsLoading(false);
       }
     };
 
     fetchMovies();
+
+    return () => {
+      cancelled = true; // runs before the next effect or on unmount
+    };
   }, [
     currentPage,
-    searchQuery,
+    debouncedSearch,
     selectedGenre,
-    yearFrom,
-    yearTo,
+    debouncedYearFrom,
+    debouncedYearTo,
     minRating,
     maxRating,
     sortBy,
     sortOrder,
+    yearError,
   ]);
 
   // Reset pagination when filters change
@@ -165,30 +220,40 @@ const Explore = () => {
         <div className="grid grid-cols-2 gap-2">
           <input
             type="number"
-            min="1800"
-            max="2100"
+            min={MIN_YEAR}
+            max={MAX_YEAR}
             placeholder="From"
+            aria-label="Release year from"
+            aria-invalid={Boolean(yearError)}
             value={yearFrom}
             onChange={(e) => {
               setYearFrom(e.target.value);
               resetPage();
             }}
-            className="min-w-0 w-full rounded-lg border border-[#D5D9DE] px-3 py-2.5 text-sm outline-none focus:border-primary"
+            className="min-w-0 w-full rounded-lg border border-[#D5D9DE] px-3 py-2.5 text-sm outline-none focus:border-primary aria-[invalid=true]:border-red-500"
           />
 
           <input
             type="number"
-            min="1800"
-            max="2100"
+            min={MIN_YEAR}
+            max={MAX_YEAR}
             placeholder="To"
+            aria-label="Release year to"
+            aria-invalid={Boolean(yearError)}
             value={yearTo}
             onChange={(e) => {
               setYearTo(e.target.value);
               resetPage();
             }}
-            className="min-w-0 w-full rounded-lg border border-[#D5D9DE] px-3 py-2.5 text-sm outline-none focus:border-primary"
+            className="min-w-0 w-full rounded-lg border border-[#D5D9DE] px-3 py-2.5 text-sm outline-none focus:border-primary aria-[invalid=true]:border-red-500"
           />
         </div>
+
+        {yearError && (
+          <p role="alert" className="mt-2 text-xs text-red-600">
+            {yearError}
+          </p>
+        )}
       </div>
 
       {/* Minimum rating */}
@@ -206,13 +271,15 @@ const Explore = () => {
           className="w-full rounded-lg border border-[#D5D9DE] bg-white px-3 py-2.5 text-sm outline-none focus:border-primary"
         >
           <option value="">Any Rating</option>
-          <option value="5">5.0+</option>
-          <option value="6">6.0+</option>
-          <option value="7">7.0+</option>
-          <option value="7.5">7.5+</option>
-          <option value="8">8.0+</option>
-          <option value="8.5">8.5+</option>
-          <option value="9">9.0+</option>
+          {MIN_RATING_OPTIONS.map((rating) => (
+            <option
+              key={rating}
+              value={rating}
+              disabled={maxRating !== "" && Number(rating) > Number(maxRating)}
+            >
+              {Number(rating).toFixed(1)}+
+            </option>
+          ))}
         </select>
       </div>
 
@@ -231,13 +298,15 @@ const Explore = () => {
           className="w-full rounded-lg border border-[#D5D9DE] bg-white px-3 py-2.5 text-sm outline-none focus:border-primary"
         >
           <option value="">Any Rating</option>
-          <option value="6">6.0</option>
-          <option value="7">7.0</option>
-          <option value="7.5">7.5</option>
-          <option value="8">8.0</option>
-          <option value="8.5">8.5</option>
-          <option value="9">9.0</option>
-          <option value="10">10.0</option>
+          {MAX_RATING_OPTIONS.map((rating) => (
+            <option
+              key={rating}
+              value={rating}
+              disabled={minRating !== "" && Number(rating) < Number(minRating)}
+            >
+              {Number(rating).toFixed(1)}
+            </option>
+          ))}
         </select>
       </div>
 
@@ -285,7 +354,7 @@ const Explore = () => {
       <button
         type="button"
         onClick={clearFilters}
-        className="w-full rounded-lg border border-[#D5D9DE] px-4 py-2.5 text-sm font-semibold text-[#242A30] transition hover:bg-gray-100"
+        className="w-full rounded-lg border border-[#D5D9DE] px-4 py-2.5 text-sm font-semibold text-[#242A30] transition hover:bg-gray-100 cursor-pointer"
       >
         Clear All Filters
       </button>
@@ -337,23 +406,15 @@ const Explore = () => {
 
         {/* Movie results section */}
         <section className="min-w-0">
-          {/* Results heading */}
-          {/* <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 className="text-xl font-bold text-[#242A30]">
-                Movie Results
-              </h2>
-
-              <p className="mt-1 text-sm text-[#64717C]">
-                {isLoading
-                  ? "Finding movies..."
-                  : `${totalMovies} movies found`}
-              </p>
+          {/* Invalid filters: explain instead of showing outdated results */}
+          {yearError && (
+            <div className="rounded-lg bg-amber-50 p-4 text-sm text-amber-800">
+              Check the release year filter. {yearError}
             </div>
-          </div> */}
+          )}
 
           {/* Loading */}
-          {isLoading && (
+          {!yearError && isLoading && (
             <div
               className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-4"
               aria-busy="true"
@@ -366,14 +427,14 @@ const Explore = () => {
           )}
 
           {/* Error */}
-          {error && (
+          {!yearError && error && (
             <div className="rounded-lg bg-red-50 p-4 text-sm text-red-600">
               {error}
             </div>
           )}
 
           {/* Results */}
-          {!isLoading && !error && (
+          {!yearError && !isLoading && !error && (
             <>
               {movies.length > 0 ? (
                 <>
@@ -398,6 +459,12 @@ const Explore = () => {
                 </>
               ) : (
                 <div className="rounded-lg border border-[#E2E5E9] bg-white px-4 py-16 text-center">
+                  <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[#E0EDF7]">
+                    <Search
+                      className="h-6 w-6 text-primary"
+                      aria-hidden="true"
+                    />
+                  </div>
                   <h3 className="font-semibold text-[#242A30]">
                     No movies found
                   </h3>
@@ -409,7 +476,7 @@ const Explore = () => {
                   <button
                     type="button"
                     onClick={clearFilters}
-                    className="mt-4 text-sm font-semibold text-primary hover:underline"
+                    className="mt-4 text-sm font-semibold text-primary hover:underline cursor-pointer"
                   >
                     Clear all filters
                   </button>

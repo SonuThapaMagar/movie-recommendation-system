@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Loader2 } from "lucide-react";
+import { getErrorMessage } from "@/lib/notify";
 
 type Props = {
   user: UserProfile;
@@ -41,8 +42,8 @@ export default function ProfileForm({ user, onUpdated, onCancel }: Props) {
       setSaving(true);
       const response = await userService.updateProfile(changes);
       onUpdated(response.data.data);
-    } catch (err: any) {
-      setError(err?.response?.data?.message ?? "Could not update profile.");
+    } catch (err) {
+      setError(getErrorMessage(err, "Could not update profile."));
     } finally {
       setSaving(false);
     }
