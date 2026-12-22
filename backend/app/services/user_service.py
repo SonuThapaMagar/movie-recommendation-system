@@ -45,7 +45,8 @@ def update_user_profile(db:Session,user_id:int,update_data:dict):
     # Update only the supplied fields
     allowed_fields = {"username", "email"}
     for key, value in update_data.items():
-        setattr(user, key, value)
+        if key in allowed_fields:
+            setattr(user, key, value)
 
     db.commit()
     db.refresh(user)
