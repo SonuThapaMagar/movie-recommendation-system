@@ -2,7 +2,7 @@ import HeaderLayout from "./HeaderLayout";
 import FooterLayout from "./FooterLayout";
 import { Outlet } from "react-router-dom";
 import BackToTopButton from "@/components/common/BackToTopButton";
-import VoiceAssistant from "@/components/custom/VoiceAssistant";
+import Assistant from "@/components/custom/Assistant";
 
 function MainLayout() {
   return (
@@ -17,7 +17,7 @@ function MainLayout() {
 
       {/* Website footer */}
       <FooterLayout />
-      <VoiceAssistant />
+      <Assistant />
       <BackToTopButton />
     </div>
   );
