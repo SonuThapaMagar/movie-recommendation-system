@@ -14,6 +14,7 @@ interface AuthContextType {
   isLoading: boolean;
   login: (credentials: LoginRequest) => Promise<void>;
   logout: () => void;
+  updateUser: (user: AuthUser) => void;
 }
 
 //context creation
@@ -66,6 +67,9 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     setUser(null);
   };
 
+  //updateuser
+  const updateUser = (updatedUser: AuthUser) => setUser(updatedUser);
+
   const isAuthenticated = user !== null;
 
   return (
@@ -76,6 +80,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
         isLoading,
         login,
         logout,
+        updateUser,
       }}
     >
       {children}

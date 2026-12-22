@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { recommendationService } from "@/services/recommendationService";
 import type { RecommendedMovie } from "@/types/movie";
 import { Star } from "lucide-react";
-import MovieCardSkeleton from "./MovieCardSkeleton";
+import MovieCardSkeleton from "../common/MovieCardSkeleton";
 
 interface RecommendedMoviesProps {
   movieId: number;

@@ -1,4 +1,4 @@
-import MoviePagination from "@/components/custom/MoviePagination";
+import MoviePagination from "@/components/common/MoviePagination";
 import { MOVIES_PER_PAGE } from "@/constant/genres.constant";
 import { useWatchlist } from "@/context/WatchlistContext";
 import { Loader2, Trash } from "lucide-react";

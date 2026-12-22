@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import OwlLogo from "@/components/custom/OwlLogo";
+import OwlLogo from "@/components/common/OwlLogo";
 import { useAuth } from "@/context/AuthContext";
 
 const FooterLayout = () => {

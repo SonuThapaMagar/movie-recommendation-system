@@ -3,7 +3,7 @@ import { Mic2, User } from "lucide-react";
 import type { AssistantStatus } from "@/types/assistant/assistant.types";
 import VapiModule from "@vapi-ai/web";
 import botImg from "@/assets/favicon.svg";
-import OwlLogo from "./OwlLogo";
+import OwlLogo from "../common/OwlLogo";
 import { statusLabels } from "@/constant/assistantStatus.constant";
 import { ScrollArea } from "../ui/scroll-area";
 

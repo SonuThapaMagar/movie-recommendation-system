@@ -10,6 +10,7 @@ import Watchlist from "@/pages/dashboard/Watchlist";
 import ForYou from "@/pages/dashboard/ForYou";
 import Popular from "@/pages/dashboard/Popular";
 import Explore from "@/pages/dashboard/Explore";
+import ProfilePage from "@/pages/user/ProfilePage";
 
 export const router = createBrowserRouter([
   {
@@ -37,6 +38,10 @@ export const router = createBrowserRouter([
       {
         element: <ProtectedRoute />,
         children: [
+          {
+            path: "/profile",
+            element: <ProfilePage />,
+          },
           {
             path: "/favorites",
             element: <Favorites />,

@@ -1,7 +1,7 @@
 import FeaturedMoviesCarousel from "@/components/custom/FeaturedMoviesCarousel";
 import MovieCard from "@/components/custom/MovieCard";
-import MovieCardSkeleton from "@/components/custom/MovieCardSkeleton";
-import MoviePagination from "@/components/custom/MoviePagination";
+import MovieCardSkeleton from "@/components/common/MovieCardSkeleton";
+import MoviePagination from "@/components/common/MoviePagination";
 import { genres, MOVIES_PER_PAGE } from "@/constant/genres.constant";
 import { movieServices } from "@/services/movieService";
 import type { Movie } from "@/types/movie";

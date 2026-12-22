@@ -11,7 +11,7 @@ import { Star } from "lucide-react";
 import { Badge } from "../ui/badge";
 import React from "react";
 import Autoplay from "embla-carousel-autoplay";
-import FeaturedMovieSkeleton from "./FeaturedMovieSkeleton";
+import FeaturedMovieSkeleton from "../common/FeaturedMovieSkeleton";
 
 interface FeaturedMoviesCarouselProps {
   movies: Movie[];

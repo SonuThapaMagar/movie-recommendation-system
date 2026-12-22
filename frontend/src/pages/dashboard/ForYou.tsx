@@ -1,5 +1,5 @@
 import MovieCard from "@/components/custom/MovieCard";
-import MovieCardSkeleton from "@/components/custom/MovieCardSkeleton";
+import MovieCardSkeleton from "@/components/common/MovieCardSkeleton";
 import { recommendationService } from "@/services/recommendationService";
 import type { PersonalizedRecommendedMovie } from "@/types/movie";
 import { Sparkles } from "lucide-react";

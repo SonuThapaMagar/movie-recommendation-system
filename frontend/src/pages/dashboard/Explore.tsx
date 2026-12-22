@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 
 import MovieCard from "@/components/custom/MovieCard";
-import MovieCardSkeleton from "@/components/custom/MovieCardSkeleton";
-import MoviePagination from "@/components/custom/MoviePagination";
+import MovieCardSkeleton from "@/components/common/MovieCardSkeleton";
+import MoviePagination from "@/components/common/MoviePagination";
 
 import { genres, MOVIES_PER_PAGE } from "@/constant/genres.constant";
 import { movieServices } from "@/services/movieService";

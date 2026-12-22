@@ -1,8 +1,9 @@
 import HeaderLayout from "./HeaderLayout";
 import FooterLayout from "./FooterLayout";
 import { Outlet } from "react-router-dom";
-import BackToTopButton from "@/components/custom/BackToTopButton";
+import BackToTopButton from "@/components/common/BackToTopButton";
 import VoiceAssistant from "@/components/custom/VoiceAssistant";
+import { Toaster } from "@/components/ui/toast";
 
 function MainLayout() {
   return (
@@ -19,6 +20,7 @@ function MainLayout() {
       <FooterLayout />
       <VoiceAssistant />
       <BackToTopButton />
+      <Toaster />
     </div>
   );
 }

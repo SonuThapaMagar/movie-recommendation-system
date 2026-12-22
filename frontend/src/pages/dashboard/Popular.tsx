@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import { movieServices } from "@/services/movieService";
 import MovieCard from "@/components/custom/MovieCard";
-import MoviePagination from "@/components/custom/MoviePagination";
+import MoviePagination from "@/components/common/MoviePagination";
 import type { Movie } from "@/types/movie";
 import { MOVIES_PER_PAGE } from "@/constant/genres.constant";
-import MovieCardSkeleton from "@/components/custom/MovieCardSkeleton";
+import MovieCardSkeleton from "@/components/common/MovieCardSkeleton";
 
 const Popular = () => {
   const [movies, setMovies] = useState<Movie[]>([]);

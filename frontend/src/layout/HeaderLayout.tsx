@@ -7,7 +7,6 @@ import {
   Search,
   Heart,
   Bookmark,
-  LogOut,
   Star,
   Sparkles,
   House,
@@ -16,7 +15,8 @@ import {
 
 import { cn } from "cn";
 import { useAuth } from "@/context/AuthContext";
-import OwlLogo from "@/components/custom/OwlLogo";
+import OwlLogo from "@/components/common/OwlLogo";
+import UserMenu from "@/components/custom/UserMenu";
 
 const HeaderLayout = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -25,7 +25,7 @@ const HeaderLayout = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const { user, isAuthenticated, isLoading, logout } = useAuth();
+  const { isAuthenticated, isLoading } = useAuth();
 
   // Close mobile menu whenever the route changes.
   useEffect(() => {
@@ -43,13 +43,6 @@ const HeaderLayout = () => {
     navigate(`/search?q=${encodeURIComponent(query)}`);
     setSearchQuery("");
     setIsMenuOpen(false);
-  };
-
-  // Handle logout.
-  const handleLogout = () => {
-    logout();
-    setIsMenuOpen(false);
-    navigate("/login");
   };
 
   // Shared navigation styling.
@@ -144,22 +137,7 @@ const HeaderLayout = () => {
         <div className="hidden shrink-0 items-center gap-3 xl:flex">
           {isLoading ? (
             <span className="text-sm text-white/70">Loading...</span>
-          ) : isAuthenticated ? (
-            <>
-              <span className="max-w-28 truncate text-sm font-medium text-white/90">
-                {user?.username}
-              </span>
-
-              <button
-                type="button"
-                onClick={handleLogout}
-                className="flex cursor-pointer items-center gap-2 rounded-lg border border-white/30 px-3 py-2 text-sm font-medium transition-colors hover:bg-white hover:text-primary"
-              >
-                <LogOut size={16} />
-                Logout
-              </button>
-            </>
-          ) : (
+          ) : !isAuthenticated ? (
             <>
               <Link
                 to="/login"
@@ -175,8 +153,10 @@ const HeaderLayout = () => {
                 Sign Up
               </Link>
             </>
-          )}
+          ) : null}
         </div>
+
+        {isAuthenticated && <UserMenu />}
 
         {/* Mobile / Tablet Menu Toggle */}
         <button
@@ -258,47 +238,22 @@ const HeaderLayout = () => {
             )}
 
             {/* Account Section */}
-            <div className="mt-3 border-t border-white/15 pt-3">
-              {isLoading ? (
-                <p className="px-3 py-2 text-sm text-white/70">
-                  Checking account...
-                </p>
-              ) : isAuthenticated ? (
-                <div className="flex flex-col gap-2">
-                  <div className="px-3 py-2">
-                    <p className="text-xs text-white/60">Signed in as</p>
-                    <p className="truncate text-sm font-semibold text-white">
-                      {user?.username}
-                    </p>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={handleLogout}
-                    className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors hover:bg-white/10"
-                  >
-                    <LogOut size={18} />
-                    Logout
-                  </button>
-                </div>
-              ) : (
-                <div className="flex flex-col gap-2">
-                  <Link
-                    to="/login"
-                    className="rounded-lg border border-white/30 px-3 py-2.5 text-center text-sm font-medium transition-colors hover:bg-white/10"
-                  >
-                    Login
-                  </Link>
-
-                  <Link
-                    to="/register"
-                    className="rounded-lg bg-white px-3 py-2.5 text-center text-sm font-semibold text-primary transition-colors hover:bg-white/90"
-                  >
-                    Create an account
-                  </Link>
-                </div>
-              )}
-            </div>
+            {!isLoading && !isAuthenticated && (
+              <div className="mt-3 flex flex-col gap-2 border-t border-white/15 pt-3">
+                <Link
+                  to="/login"
+                  className="rounded-lg border border-white/30 px-3 py-2.5 text-center text-sm font-medium transition-colors hover:bg-white/10"
+                >
+                  Login
+                </Link>
+                <Link
+                  to="/register"
+                  className="rounded-lg bg-white px-3 py-2.5 text-center text-sm font-semibold text-primary transition-colors hover:bg-white/90"
+                >
+                  Create an account
+                </Link>
+              </div>
+            )}
           </div>
         </div>
       )}
