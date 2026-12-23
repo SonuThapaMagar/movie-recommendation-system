@@ -32,3 +32,4 @@ SQLAlchemy
 python-multipart
 huggingface_hub
 email-validator
+google-genai
