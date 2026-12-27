@@ -4,6 +4,7 @@
 @import "@fontsource-variable/geist";
 
 @custom-variant dark (&:is(.dark *));
+@custom-variant roomy (@media (min-width: 40rem) and (min-height: 600px));
 
 @theme inline {
   --font-heading: var(--font-sans);

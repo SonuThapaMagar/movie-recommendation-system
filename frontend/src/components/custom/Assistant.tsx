@@ -1,6 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import type { SubmitEvent } from "react";
-import { Loader2, MessageCircle, Mic2, Send, User, X } from "lucide-react";
+import {
+  Loader2,
+  MessageCircle,
+  AudioLines,
+  Send,
+  User,
+  X,
+} from "lucide-react";
 import type { AssistantStatus } from "@/types/assistant/assistant.types";
 import VapiModule from "@vapi-ai/web";
 import botImg from "@/assets/favicon.svg";
@@ -178,250 +185,253 @@ export default function Assistant() {
   };
 
   return (
-    <div className="fixed bottom-24 right-6 z-50 flex flex-col items-end gap-3">
-      {/* Assistant panel */}
-      <div
-        id="assistant-panel"
-        className={`${
-          isOpen ? "flex" : "hidden"
-        } w-[calc(100vw-3rem)] max-w-sm flex-col overflow-hidden rounded-3xl border border-sky-500/20 bg-background shadow-xl shadow-blue-900/20`}
-      >
-        {/* Header */}
-        <div className="flex items-center justify-between border-b bg-primary/5 p-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary">
-              <OwlLogo variant="onPrimary" className="h-6 w-6" />
-            </div>
+    <>
+      <div className="fixed bottom-24 right-6 z-50 flex flex-col items-end gap-3">
+        {/* Assistant panel */}
+        <div
+          id="assistant-panel"
+          className={`${isOpen ? "flex" : "hidden"}
+            fixed inset-0 z-50 h-dvh flex-col overflow-hidden bg-background
+            roomy:inset-auto roomy:bottom-39 roomy:right-6 roomy:w-80
+            roomy:h-[min(26rem,calc(100dvh-14.75rem))]
+            roomy:rounded-3xl roomy:border roomy:border-sky-500/20
+            roomy:shadow-xl roomy:shadow-blue-900/20`}
+        >
+          {/* Header */}
+          <div className="flex items-center justify-between border-b bg-primary/5 p-4">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary">
+                <OwlLogo variant="onPrimary" className="h-6 w-6" />
+              </div>
 
-            <div>
-              <h2 className="font-semibold">WatchNext AI</h2>
+              <div>
+                <h2 className="font-semibold">WatchNext AI</h2>
 
-              <p className="text-xs text-muted-foreground">
-                {isActive
-                  ? statusLabels[status]
-                  : "Your personal movie assistant"}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-1">
-            <button
-              type="button"
-              onClick={clearChat}
-              title="Clear conversation"
-              aria-label="Clear conversation"
-              className="rounded-full p-2 hover:bg-muted"
-            >
-              <MessageCircle className="h-4 w-4" />
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setIsOpen(false)}
-              title="Minimize assistant"
-              aria-label="Minimize assistant"
-              className="rounded-full p-2 hover:bg-muted"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          </div>
-        </div>
-
-        {/* Messages */}
-        <ScrollArea className="h-[55vh] max-h-[420px] min-h-[250px]">
-          <div className="space-y-4 p-4">
-            {/* Welcome message */}
-            {messages.length === 0 && (
-              <div className="flex flex-col items-center gap-3 py-8 text-center">
-                <div className="flex h-16 w-16 items-center justify-center rounded-full bg-primary">
-                  <OwlLogo variant="onPrimary" className="h-9 w-9" />
-                </div>
-
-                <h3 className="font-semibold">Hi! I'm WatchNext AI</h3>
-
-                <p className="max-w-[240px] text-sm text-muted-foreground">
-                  Tell me your mood, favorite genre, or a movie you're
-                  interested in. I can help you discover your next movie.
+                <p className="text-xs text-muted-foreground">
+                  {isActive
+                    ? statusLabels[status]
+                    : "Your personal movie assistant"}
                 </p>
               </div>
-            )}
+            </div>
 
-            {/* Conversation messages */}
-            {messages.map((message) => {
-              const isUser = message.role === "user";
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={clearChat}
+                title="Clear conversation"
+                aria-label="Clear conversation"
+                className="rounded-full p-2 hover:bg-muted"
+              >
+                <MessageCircle className="h-4 w-4" />
+              </button>
 
-              return (
-                <div
-                  key={message.id}
-                  className={`flex items-start gap-2 ${
-                    isUser ? "flex-row-reverse" : ""
-                  }`}
-                >
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
-                    {isUser ? (
-                      <User className="h-4 w-4" />
-                    ) : (
-                      <OwlLogo variant="onPrimary" className="h-5 w-5" />
-                    )}
+              <button
+                type="button"
+                onClick={() => setIsOpen(false)}
+                title="Minimize assistant"
+                aria-label="Minimize assistant"
+                className="rounded-full p-2 hover:bg-muted"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+
+          {/* Messages */}
+          <ScrollArea className="min-h-0 flex-1">
+            <div className="space-y-4 p-4">
+              {/* Welcome message */}
+              {messages.length === 0 && (
+                <div className="flex flex-col items-center gap-2 py-4 text-center">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary">
+                    <OwlLogo variant="onPrimary" className="h-7 w-7" />
                   </div>
 
+                  <h3 className="font-semibold">Hi! I'm WatchNext AI</h3>
+
+                  <p className="max-w-60 text-sm text-muted-foreground">
+                    Tell me your mood or a movie you like, and I'll suggest what
+                    to watch.
+                  </p>
+                </div>
+              )}
+
+              {/* Conversation messages */}
+              {messages.map((message) => {
+                const isUser = message.role === "user";
+
+                return (
                   <div
-                    className={`max-w-[80%] space-y-2 ${
-                      isUser ? "items-end" : "items-start"
+                    key={message.id}
+                    className={`flex items-start gap-2 ${
+                      isUser ? "flex-row-reverse" : ""
                     }`}
                   >
-                    <div
-                      className={`wrap-break-word rounded-2xl px-3 py-2 text-sm ${
-                        isUser
-                          ? "rounded-br-sm bg-primary text-primary-foreground"
-                          : "rounded-bl-sm border bg-background"
-                      }`}
-                    >
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
                       {isUser ? (
-                        message.text
+                        <User className="h-4 w-4" />
                       ) : (
-                        <ChatMarkdown content={message.text} />
+                        <OwlLogo variant="onPrimary" className="h-5 w-5" />
                       )}
                     </div>
 
-                    {/* Movie recommendations returned by backend */}
-                    {message.movies && message.movies.length > 0 && (
-                      <div className="w-full space-y-2">
-                        {message.movies.map((movie) => (
-                          <div
-                            key={movie.movie_id}
-                            className="flex gap-3 rounded-xl border bg-card p-2"
-                          >
-                            {movie.poster_url ? (
-                              <img
-                                src={movie.poster_url}
-                                alt={movie.title}
-                                className="h-20 w-14 shrink-0 rounded-md object-cover"
-                              />
-                            ) : (
-                              <div className="flex h-20 w-14 shrink-0 items-center justify-center rounded-md bg-muted text-xs">
-                                Movie
-                              </div>
-                            )}
-
-                            <div className="min-w-0">
-                              <p className="line-clamp-2 text-sm font-semibold">
-                                {movie.title}
-                              </p>
-
-                              <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">
-                                {movie.genres || "Genre unavailable"}
-                              </p>
-
-                              {movie.rating && (
-                                <p className="mt-1 text-xs">
-                                  Rating: {movie.rating}
-                                </p>
-                              )}
-                            </div>
-                          </div>
-                        ))}
+                    <div
+                      className={`max-w-[80%] space-y-2 ${
+                        isUser ? "items-end" : "items-start"
+                      }`}
+                    >
+                      <div
+                        className={`wrap-break-word rounded-2xl px-3 py-2 text-sm ${
+                          isUser
+                            ? "rounded-br-sm bg-primary text-primary-foreground"
+                            : "rounded-bl-sm border bg-background"
+                        }`}
+                      >
+                        {isUser ? (
+                          message.text
+                        ) : (
+                          <ChatMarkdown content={message.text} />
+                        )}
                       </div>
-                    )}
+
+                      {/* Movie recommendations returned by backend */}
+                      {message.movies && message.movies.length > 0 && (
+                        <div className="w-full space-y-2">
+                          {message.movies.map((movie) => (
+                            <div
+                              key={movie.movie_id}
+                              className="flex gap-3 rounded-xl border bg-card p-2"
+                            >
+                              {movie.poster_url ? (
+                                <img
+                                  src={movie.poster_url}
+                                  alt={movie.title}
+                                  className="h-20 w-14 shrink-0 rounded-md object-cover"
+                                />
+                              ) : (
+                                <div className="flex h-20 w-14 shrink-0 items-center justify-center rounded-md bg-muted text-xs">
+                                  Movie
+                                </div>
+                              )}
+
+                              <div className="min-w-0">
+                                <p className="line-clamp-2 text-sm font-semibold">
+                                  {movie.title}
+                                </p>
+
+                                <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">
+                                  {movie.genres || "Genre unavailable"}
+                                </p>
+
+                                {movie.rating && (
+                                  <p className="mt-1 text-xs">
+                                    Rating: {movie.rating}
+                                  </p>
+                                )}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+
+              {/* Loading indicator */}
+              {isLoading && (
+                <div className="flex items-center gap-2">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-primary-foreground">
+                    <OwlLogo variant="onPrimary" className="h-5 w-5" />
+                  </div>
+
+                  <div className="flex items-center gap-2 rounded-2xl border bg-background px-3 py-2 text-sm text-muted-foreground">
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    Thinking...
                   </div>
                 </div>
-              );
-            })}
-
-            {/* Loading indicator */}
-            {isLoading && (
-              <div className="flex items-center gap-2">
-                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-primary-foreground">
-                  <OwlLogo variant="onPrimary" className="h-5 w-5" />
-                </div>
-
-                <div className="flex items-center gap-2 rounded-2xl border bg-background px-3 py-2 text-sm text-muted-foreground">
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  Thinking...
-                </div>
-              </div>
-            )}
-
-            <div ref={bottomRef} />
-          </div>
-        </ScrollArea>
-
-        {/* Error message */}
-        {errorMessage && (
-          <p className="px-4 pb-2 text-sm text-red-500">{errorMessage}</p>
-        )}
-
-        {/* Input and voice controls */}
-        <div className="border-t bg-background p-3">
-          <form onSubmit={sendTextMessage} className="flex items-center gap-2">
-            <input
-              ref={inputRef}
-              value={input}
-              onChange={(event) => setInput(event.target.value)}
-              placeholder="Ask about a movie..."
-              disabled={isLoading || isActive}
-              className="min-w-0 flex-1 rounded-full border bg-muted/30 px-4 py-3 text-sm outline-none focus:border-primary disabled:opacity-50"
-            />
-
-            <button
-              type="submit"
-              disabled={!input.trim() || isLoading || isActive}
-              aria-label="Send message"
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground disabled:opacity-50 cursor-pointer"
-            >
-              {isLoading ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <Send className="h-4 w-4" />
               )}
-            </button>
-          </form>
 
-          {/* Voice control */}
-          <div className="mt-3 flex items-center justify-center">
-            {!isActive ? (
+              <div ref={bottomRef} />
+            </div>
+          </ScrollArea>
+
+          {/* Error message */}
+          {errorMessage && (
+            <p className="px-4 pb-2 text-sm text-red-500">{errorMessage}</p>
+          )}
+
+          {/* Input and voice controls */}
+          <div className="bg-background p-3">
+            <form
+              onSubmit={sendTextMessage}
+              className="flex items-center gap-1 rounded-3xl border bg-muted/30 p-1.5 focus-within:border-primary"
+            >
+              <input
+                ref={inputRef}
+                value={input}
+                onChange={(event) => setInput(event.target.value)}
+                placeholder={isActive ? "Listening..." : "Ask about a movie..."}
+                aria-label="Message WatchNext AI"
+                disabled={isLoading || isActive}
+                className="min-w-0 flex-1 bg-transparent px-3 text-base outline-none disabled:opacity-50 roomy:text-sm"
+              />
+
               <button
                 type="button"
-                onClick={startCall}
-                disabled={!publicKey || !assistantId || isLoading}
-                className="flex items-center gap-2 rounded-full border px-4 py-2 text-sm hover:bg-muted disabled:opacity-50 cursor-pointer"
+                onClick={isActive ? endCall : startCall}
+                disabled={
+                  !isActive && (!publicKey || !assistantId || isLoading)
+                }
+                aria-label={
+                  isActive
+                    ? "End voice conversation"
+                    : "Start voice conversation"
+                }
+                className={`flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full disabled:opacity-50 ${
+                  isActive ? "bg-destructive text-white" : "hover:bg-muted"
+                }`}
               >
-                <Mic2 className="h-4 w-4" />
-                Talk to WatchNext AI
+                <AudioLines className="h-4 w-4" />
               </button>
-            ) : (
+
               <button
-                type="button"
-                onClick={endCall}
-                className="flex items-center gap-2 rounded-full bg-destructive px-4 py-2 text-sm text-white"
+                type="submit"
+                disabled={!input.trim() || isLoading || isActive}
+                aria-label="Send message"
+                className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-primary text-primary-foreground disabled:opacity-50"
               >
-                <Mic2 className="h-4 w-4" />
-                End voice conversation
+                {isLoading ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Send className="h-4 w-4" />
+                )}
               </button>
-            )}
+            </form>
           </div>
         </div>
+
+        {/* Single floating assistant button */}
+        <button
+          type="button"
+          onClick={() => setIsOpen((open) => !open)}
+          aria-expanded={isOpen}
+          aria-controls="assistant-panel"
+          aria-label={
+            isOpen ? "Minimize WatchNext assistant" : "Open WatchNext assistant"
+          }
+          className={`relative cursor-pointer rounded-full bg-primary p-2 text-primary-foreground shadow-lg ${
+            isOpen ? "" : "animate-bounce"
+          }`}
+        >
+          <img src={botImg} alt="" className="h-8 w-8" />
+
+          {isActive && (
+            <span className="absolute right-0 top-0 h-3 w-3 rounded-full bg-green-500" />
+          )}
+        </button>
       </div>
-
-      {/* Single floating assistant button */}
-      <button
-        type="button"
-        onClick={() => setIsOpen((open) => !open)}
-        aria-expanded={isOpen}
-        aria-controls="assistant-panel"
-        aria-label={
-          isOpen ? "Minimize WatchNext assistant" : "Open WatchNext assistant"
-        }
-        className={`relative cursor-pointer rounded-full bg-primary p-2 text-primary-foreground shadow-lg ${
-          isOpen ? "" : "animate-bounce"
-        }`}
-      >
-        <img src={botImg} alt="" className="h-8 w-8" />
-
-        {isActive && (
-          <span className="absolute right-0 top-0 h-3 w-3 rounded-full bg-green-500" />
-        )}
-      </button>
-    </div>
+    </>
   );
 }
