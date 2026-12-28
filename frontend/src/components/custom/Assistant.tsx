@@ -32,6 +32,30 @@ type Message = {
   source: "text" | "voice";
 };
 
+function TypingIndicator() {
+  return (
+    <div
+      className="flex items-center gap-2"
+      role="status"
+      aria-label="WatchNext AI is typing"
+    >
+      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
+        <OwlLogo variant="onPrimary" className="h-5 w-5" />
+      </div>
+
+      <div className="flex items-center gap-1 rounded-2xl rounded-bl-sm border bg-card px-4 py-3">
+        {[0, 150, 300].map((delay) => (
+          <span
+            key={delay}
+            className="h-1.5 w-1.5 animate-bounce rounded-full bg-muted-foreground/60 motion-reduce:animate-none"
+            style={{ animationDelay: `${delay}ms` }}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export default function Assistant() {
   const vapiRef = useRef<InstanceType<typeof Vapi> | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -239,7 +263,7 @@ export default function Assistant() {
           </div>
 
           {/* Messages */}
-          <ScrollArea className="min-h-0 flex-1">
+          <ScrollArea className="min-h-0 flex-1 bg-primary/5">
             <div className="space-y-4 p-4">
               {/* Welcome message */}
               {messages.length === 0 && (
@@ -285,7 +309,7 @@ export default function Assistant() {
                         className={`wrap-break-word rounded-2xl px-3 py-2 text-sm ${
                           isUser
                             ? "rounded-br-sm bg-primary text-primary-foreground"
-                            : "rounded-bl-sm border bg-background"
+                            : "rounded-bl-sm border bg-card"
                         }`}
                       >
                         {isUser ? (
@@ -339,19 +363,8 @@ export default function Assistant() {
                 );
               })}
 
-              {/* Loading indicator */}
-              {isLoading && (
-                <div className="flex items-center gap-2">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-primary-foreground">
-                    <OwlLogo variant="onPrimary" className="h-5 w-5" />
-                  </div>
-
-                  <div className="flex items-center gap-2 rounded-2xl border bg-background px-3 py-2 text-sm text-muted-foreground">
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                    Thinking...
-                  </div>
-                </div>
-              )}
+              {/* Typing indicator */}
+              {isLoading && <TypingIndicator />}
 
               <div ref={bottomRef} />
             </div>
