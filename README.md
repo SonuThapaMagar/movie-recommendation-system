@@ -55,14 +55,18 @@ For example, if multiple users enjoy similar movies, the system can recommend mo
 
 ## 🛠️ Tech Stack
 
-| Category         | Technologies      |
-| ---------------- | ----------------- | ---------------- |
-| Frontend         | React, Vite       |
-| HTTP Client      | Axios             |
-| Backend          | Python, FastAPI   |
-| Data Processing  | Pandas, NumPy     |
-| Machine Learning | Scikit-learn      |
-| Deployment       | Vercel (Frontend) | Render (Backend) |
+| Category         | Technologies                                    |
+| ---------------- | ----------------------------------------------- |
+| Frontend         | React, Vite                                     |
+| HTTP Client      | Axios                                           |
+| Backend          | Python, FastAPI                                 |
+| Data Processing  | Pandas, NumPy                                   |
+| Machine Learning | Scikit-learn                                    |
+| Generative AI    | Google Gemini                                   |
+| RAG              | Vector Database, Retrieval-Augmented Generation |
+| Voice AI         | Vapi                                            |
+| Authentication   | JWT                                             |
+| Deployment       | Vercel (Frontend), Render (Backend)             |
 
 ---
 
