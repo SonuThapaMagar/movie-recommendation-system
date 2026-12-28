@@ -3,7 +3,7 @@ from pydantic import BaseModel
 from sqlalchemy.orm import Session
 from app.database.database import get_db
 from app.services.chat_service import chat_with_movies
-from app.services.gemini_service import generate_chat_response
+from app.services.gemini_service import quick_reply
 from app.schemas.chat import ChatRequest, ChatResponse
 
 router=APIRouter(prefix="/api/chat",tags=["Chat Assistant"])
@@ -13,20 +13,22 @@ async def chat_with_assistant(
     request: ChatRequest,
     db: Session = Depends(get_db)
 ):
-    if not request.message.strip():
-        raise HTTPException(
-            status_code=400,
-            detail="Message cannot be empty"
-        )
+    message = request.message.strip()
+
+    if not message:
+        raise HTTPException(status_code=400, detail="Message cannot be empty")
+
+    # Greetings and vague requests: answer instantly, no search, no model call
+    shortcut = quick_reply(message)
+    if shortcut:
+        return ChatResponse(reply=shortcut, movies=[])
 
     try:
-        result = await chat_with_movies(
+        return await chat_with_movies(
             db=db,
             message=request.message
         )
 
-        return result
-
     except Exception as e:
         print(f"Chat Assistant Error: {e}")
 
@@ -34,22 +36,4 @@ async def chat_with_assistant(
             status_code=500,
             detail="Unable to generate response. Please try again."
         )
-    if not request.message.strip():
-        raise HTTPException(
-            status_code=400,
-            detail="Message cannot be empty"
-        )
     
-    try:
-        reply =await chat_with_movies(db=db,
-            message=request.message)
-        
-        return reply
-    
-    except Exception as e:
-        print(f"Chat Assistant Error: {e}")
-
-        raise HTTPException(
-            status_code=500,
-            detail="Unable to generate response. Please try again."
-        )

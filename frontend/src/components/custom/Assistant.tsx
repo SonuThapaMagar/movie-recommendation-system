@@ -14,7 +14,6 @@ import botImg from "@/assets/favicon.svg";
 import OwlLogo from "../common/OwlLogo";
 import { statusLabels } from "@/constant/assistantStatus.constant";
 import { ScrollArea } from "../ui/scroll-area";
-import type { ChatMovie } from "@/types/chat/chat.types";
 import { chatService } from "@/services/chatService";
 import ChatMarkdown from "./ChatMarkdown";
 
@@ -28,7 +27,6 @@ type Message = {
   id: string;
   role: "user" | "assistant";
   text: string;
-  movies?: ChatMovie[];
   source: "text" | "voice";
 };
 
@@ -162,7 +160,6 @@ export default function Assistant() {
         id: crypto.randomUUID(),
         role: "assistant",
         text: response.reply,
-        movies: response.movies,
         source: "text",
       };
 
@@ -318,46 +315,6 @@ export default function Assistant() {
                           <ChatMarkdown content={message.text} />
                         )}
                       </div>
-
-                      {/* Movie recommendations returned by backend */}
-                      {message.movies && message.movies.length > 0 && (
-                        <div className="w-full space-y-2">
-                          {message.movies.map((movie) => (
-                            <div
-                              key={movie.movie_id}
-                              className="flex gap-3 rounded-xl border bg-card p-2"
-                            >
-                              {movie.poster_url ? (
-                                <img
-                                  src={movie.poster_url}
-                                  alt={movie.title}
-                                  className="h-20 w-14 shrink-0 rounded-md object-cover"
-                                />
-                              ) : (
-                                <div className="flex h-20 w-14 shrink-0 items-center justify-center rounded-md bg-muted text-xs">
-                                  Movie
-                                </div>
-                              )}
-
-                              <div className="min-w-0">
-                                <p className="line-clamp-2 text-sm font-semibold">
-                                  {movie.title}
-                                </p>
-
-                                <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">
-                                  {movie.genres || "Genre unavailable"}
-                                </p>
-
-                                {movie.rating && (
-                                  <p className="mt-1 text-xs">
-                                    Rating: {movie.rating}
-                                  </p>
-                                )}
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      )}
                     </div>
                   </div>
                 );
