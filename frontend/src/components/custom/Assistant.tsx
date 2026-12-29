@@ -242,7 +242,7 @@ export default function Assistant() {
                 onClick={clearChat}
                 title="Clear conversation"
                 aria-label="Clear conversation"
-                className="rounded-full p-2 hover:bg-muted"
+                className="rounded-full p-2 hover:bg-muted cursor-pointer"
               >
                 <MessageCircle className="h-4 w-4" />
               </button>
@@ -252,7 +252,7 @@ export default function Assistant() {
                 onClick={() => setIsOpen(false)}
                 title="Minimize assistant"
                 aria-label="Minimize assistant"
-                className="rounded-full p-2 hover:bg-muted"
+                className="rounded-full p-2 hover:bg-muted cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -261,7 +261,7 @@ export default function Assistant() {
 
           {/* Messages */}
           <ScrollArea className="min-h-0 flex-1 bg-primary/5">
-            <div className="space-y-4 p-4">
+            <div className="space-y-4 p-3">
               {/* Welcome message */}
               {messages.length === 0 && (
                 <div className="flex flex-col items-center gap-2 py-4 text-center">
