@@ -6,6 +6,7 @@ import { genres, MOVIES_PER_PAGE } from "@/constant/genres.constant";
 import { movieServices } from "@/services/movieService";
 import type { Movie } from "@/types/movie";
 import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 
 const Home = () => {
   // Store movies received from the api
@@ -20,12 +21,17 @@ const Home = () => {
   //search
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedGenre, setSelectedGenre] = useState("All");
+  const [searchParams] = useSearchParams();
 
   // Pagination states
   const [currentPage, setCurrentPage] = useState(1);
   const [totalMovies, setTotalMovies] = useState(0);
 
   const totalPages = Math.ceil(totalMovies / MOVIES_PER_PAGE);
+
+  useEffect(() => {
+    setSearchQuery(searchParams.get("q") ?? "");
+  }, [searchParams]);
 
   // Fetch movies
   useEffect(() => {

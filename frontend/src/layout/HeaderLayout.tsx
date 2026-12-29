@@ -40,7 +40,7 @@ const HeaderLayout = () => {
 
     if (!query) return;
 
-    navigate(`/search?q=${encodeURIComponent(query)}`);
+    navigate(`/?q=${encodeURIComponent(query)}`);
     setSearchQuery("");
     setIsMenuOpen(false);
   };
