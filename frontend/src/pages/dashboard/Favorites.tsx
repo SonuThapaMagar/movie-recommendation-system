@@ -1,15 +1,21 @@
+import ConfirmDialog from "@/components/common/ConfirmDialog";
 import MoviePagination from "@/components/common/MoviePagination";
+import SavedMovieCard from "@/components/common/SavedMovieCard";
 import { MOVIES_PER_PAGE } from "@/constant/genres.constant";
 import { useFavorites } from "@/context/FavoritesContext";
 import { getErrorMessage, notify } from "@/lib/notify";
-import { Loader2, Trash } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
 const Favorites = () => {
   const { favorites, isFavoritesLoading, removeFavorite } = useFavorites();
-  const [removingId, setRemovingId] = useState<number | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
+
+  const [target, setTarget] = useState<{ id: number; title: string } | null>(
+    null,
+  );
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [isRemoving, setIsRemoving] = useState(false);
 
   const totalPages = Math.ceil(favorites.length / MOVIES_PER_PAGE);
 
@@ -27,18 +33,24 @@ const Favorites = () => {
     }
   }, [favorites.length, currentPage]);
 
-  // Remove a movie from favorites
-  const handleRemoveFavorite = async (movieId: number) => {
-    const title = favorites.find((f) => f.movie.movie_id === movieId)?.movie
-      .title;
+  const askToRemove = (id: number, title: string) => {
+    setTarget({ id, title });
+    setDialogOpen(true);
+  };
+
+  const confirmRemove = async () => {
+    if (!target) return;
+
     try {
-      setRemovingId(movieId);
-      await removeFavorite(movieId);
-      notify.info("Removed from favorites", title);
+      setIsRemoving(true);
+      await removeFavorite(target.id);
+      notify.info("Removed from favorites", target.title);
+      setDialogOpen(false);
     } catch (error) {
+      // Dialog stays open so the user can retry or cancel
       notify.error("Could not remove movie", getErrorMessage(error));
     } finally {
-      setRemovingId(null);
+      setIsRemoving(false);
     }
   };
 
@@ -72,58 +84,16 @@ const Favorites = () => {
       ) : (
         <>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
-            {paginatedFavorites.map((favorite) => {
-              const movie = favorite.movie;
-              const movieId = movie.movie_id;
-              const isRemoving = removingId === movieId;
-              return (
-                <article
-                  key={favorite.id}
-                  className="flex flex-col overflow-hidden rounded-lg border bg-card shadow-sm"
-                >
-                  <Link to={`/movies/${movieId}`}>
-                    {movie.poster_url ? (
-                      <img
-                        src={movie.poster_url}
-                        alt={movie.title}
-                        className="aspect-[3/3] w-full object-cover"
-                      />
-                    ) : (
-                      <div className="flex aspect-[3/3] items-center justify-center bg-muted text-muted-foreground">
-                        No poster available
-                      </div>
-                    )}
-                  </Link>
-
-                  <div className="flex flex-1 flex-col gap-3 p-4">
-                    <Link
-                      to={`/movies/${movieId}`}
-                      className="line-clamp-2 font-semibold hover:underline"
-                    >
-                      {movie.title}
-                    </Link>
-
-                    <p className="text-sm text-muted-foreground">
-                      {movie.genres.split("|").join(", ")}
-                    </p>
-
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveFavorite(movieId)}
-                      disabled={isRemoving}
-                      className="mt-auto flex w-full items-center justify-center gap-2 rounded-md border border-red-600 py-2 text-sm text-red-600 transition hover:bg-red-600 hover:text-white cursor-pointer"
-                    >
-                      {isRemoving ? (
-                        <Loader2 size={16} className="animate-spin" />
-                      ) : (
-                        <Trash size={16} />
-                      )}
-                      {isRemoving ? "Removing..." : "Remove from Favorites"}
-                    </button>
-                  </div>
-                </article>
-              );
-            })}
+            {paginatedFavorites.map((favorite) => (
+              <SavedMovieCard
+                key={favorite.id}
+                movie={favorite.movie}
+                removeLabel="Remove from favorites"
+                onRemove={() =>
+                  askToRemove(favorite.movie.movie_id, favorite.movie.title)
+                }
+              />
+            ))}
           </div>
           <p className="my-6 text-center text-sm text-muted-foreground">
             Showing {(currentPage - 1) * MOVIES_PER_PAGE + 1}–
@@ -138,6 +108,15 @@ const Favorites = () => {
           />
         </>
       )}
+
+      <ConfirmDialog
+        open={dialogOpen}
+        title="Remove from favorites?"
+        description={`"${target?.title ?? ""}" will be removed from your favorites. You can add it again anytime.`}
+        isLoading={isRemoving}
+        onConfirm={confirmRemove}
+        onCancel={() => setDialogOpen(false)}
+      />
     </section>
   );
 };

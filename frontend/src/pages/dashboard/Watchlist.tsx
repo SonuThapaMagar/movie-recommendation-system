@@ -1,16 +1,20 @@
+import ConfirmDialog from "@/components/common/ConfirmDialog";
 import MoviePagination from "@/components/common/MoviePagination";
+import SavedMovieCard from "@/components/common/SavedMovieCard";
 import { MOVIES_PER_PAGE } from "@/constant/genres.constant";
 import { useWatchlist } from "@/context/WatchlistContext";
 import { getErrorMessage, notify } from "@/lib/notify";
-import { Loader2, Trash } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
 const Watchlist = () => {
   const { watchlist, isWatchlistLoading, removeFromWatchlist } = useWatchlist();
 
-  const [removingId, setRemovingId] = useState<number | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [target, setTarget] = useState<{ id: number; title: string } | null>(
+    null,
+  );
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [isRemoving, setIsRemoving] = useState(false);
 
   const [currentPage, setCurrentPage] = useState(1);
 
@@ -30,20 +34,23 @@ const Watchlist = () => {
     }
   }, [watchlist.length, currentPage]);
 
-  // Remove movie from watchlist
-  const handleRemove = async (movieId: number) => {
-    const title = watchlist.find((w) => w.movie.movie_id === movieId)?.movie
-      .title;
-    try {
-      setRemovingId(movieId);
-      setError(null);
+  const askToRemove = (id: number, title: string) => {
+    setTarget({ id, title });
+    setDialogOpen(true);
+  };
 
-      await removeFromWatchlist(movieId);
-      notify.info("Removed from watchlist", title);
-    } catch (err) {
-      notify.error("Could not remove movie", getErrorMessage(err));
+  const confirmRemove = async () => {
+    if (!target) return;
+
+    try {
+      setIsRemoving(true);
+      await removeFromWatchlist(target.id);
+      notify.info("Removed from watchlist", target.title);
+      setDialogOpen(false);
+    } catch (error) {
+      notify.error("Could not remove movie", getErrorMessage(error));
     } finally {
-      setRemovingId(null);
+      setIsRemoving(false);
     }
   };
 
@@ -59,12 +66,6 @@ const Watchlist = () => {
   return (
     <section className="mx-auto min-h-screen max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       <h1 className="mb-6 text-3xl font-bold">My Watchlist</h1>
-
-      {error && (
-        <p role="alert" className="mb-5 rounded-md bg-red-100 p-3 text-red-700">
-          {error}
-        </p>
-      )}
 
       {/* Empty state */}
       {watchlist.length === 0 ? (
@@ -88,60 +89,16 @@ const Watchlist = () => {
         <>
           {/* Watchlist movies */}
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
-            {paginatedWatchlist.map((item) => {
-              const movie = item.movie;
-              const movieId = movie.movie_id;
-
-              return (
-                <article
-                  key={item.id}
-                  className="flex flex-col overflow-hidden rounded-lg border bg-card shadow-sm"
-                >
-                  <Link to={`/movies/${movieId}`}>
-                    {movie.poster_url ? (
-                      <img
-                        src={movie.poster_url}
-                        alt={movie.title}
-                        className="aspect-[3/3] w-full object-cover"
-                      />
-                    ) : (
-                      <div className="flex aspect-[3/3] items-center justify-center bg-muted text-muted-foreground">
-                        No poster available
-                      </div>
-                    )}
-                  </Link>
-
-                  <div className="flex flex-1 flex-col gap-3 p-4">
-                    <Link
-                      to={`/movies/${movieId}`}
-                      className="line-clamp-2 font-semibold hover:underline"
-                    >
-                      {movie.title}
-                    </Link>
-
-                    <p className="text-sm text-muted-foreground">
-                      {movie.genres.split("|").join(", ")}
-                    </p>
-
-                    <button
-                      type="button"
-                      onClick={() => handleRemove(movieId)}
-                      disabled={removingId === movieId}
-                      className="mt-auto flex w-full items-center justify-center gap-2 rounded-md border border-red-600 py-2 text-sm text-red-600 transition hover:bg-red-600 hover:text-white cursor-pointer"
-                    >
-                      {removingId === movieId ? (
-                        <Loader2 size={16} className="animate-spin" />
-                      ) : (
-                        <Trash size={16} />
-                      )}
-                      {removingId === movieId
-                        ? "Removing..."
-                        : "Remove from Watchlist"}
-                    </button>
-                  </div>
-                </article>
-              );
-            })}
+            {paginatedWatchlist.map((item) => (
+              <SavedMovieCard
+                key={item.id}
+                movie={item.movie}
+                removeLabel="Remove from watchlist"
+                onRemove={() =>
+                  askToRemove(item.movie.movie_id, item.movie.title)
+                }
+              />
+            ))}
           </div>
           <p className="my-6 text-center text-sm text-muted-foreground">
             Showing {(currentPage - 1) * MOVIES_PER_PAGE + 1}–
@@ -155,6 +112,15 @@ const Watchlist = () => {
           />
         </>
       )}
+
+      <ConfirmDialog
+        open={dialogOpen}
+        title="Remove from watchlist?"
+        description={`"${target?.title ?? ""}" will be removed from your watchlist. You can add it again anytime.`}
+        isLoading={isRemoving}
+        onConfirm={confirmRemove}
+        onCancel={() => setDialogOpen(false)}
+      />
     </section>
   );
 };
