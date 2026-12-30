@@ -1,3 +1,6 @@
+from concurrent.futures import ThreadPoolExecutor
+from threading import Lock
+
 import pandas as pd
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import linear_kernel
@@ -8,47 +11,27 @@ from app.models.movie_tag import MovieTag
 from app.models.rating import Rating
 from app.services.movie_service import get_movie_details
 from app.recommender.recommendation import (recommend_movies_from_ratings)
-from app.services.movie_service import _movie_to_dict
+from app.services.tmdb_service import get_movie_details
+
+# Built on the first request, then reused
+_tfidf_cache = None
+_tfidf_lock = Lock()
 
 def prepare_movie_data(db:Session):
-    #Fetch all movies
-    movies=db.query(Movie).all()
-    
-    # Fetch all movie tags
-    tags=db.query(MovieTag).all()
-    
-    # Convert movie tag into dictionary
-    movie_tags={}
-    
-    for tag in tags:
-        if tag.movie_id not in movie_tags:
-            movie_tags[tag.movie_id]=[]
-            
-        movie_tags[tag.movie_id].append(tag.tag)
-    #Movie info
-    movie_data=[]
-    
-    for movie in movies:
-        #Movie genres
-        genres=(movie.genres or "").replace("|"," ")
-        
-        #Get tags associated with movie
-        tags_text=" ".join(movie_tags.get(movie.movie_id,[]))
-        
-        #combine genres and tags
-        combined_features = f"{genres} {tags_text}".strip()
-        
+    movie_tags = {}
+    for tag in db.query(MovieTag).all():
+        movie_tags.setdefault(tag.movie_id, []).append(tag.tag)
+
+    movie_data = []
+    for movie in db.query(Movie).all():
+        genres = (movie.genres or "").replace("|", " ")
+        tags_text = " ".join(movie_tags.get(movie.movie_id, []))
         movie_data.append({
             "movie_id": movie.movie_id,
-            "title": movie.title,
-            "genres": genres,
-            "tags": tags_text,
-            "poster_url": movie.poster_url,
-            "combined_features": combined_features
+            "combined_features": f"{genres} {tags_text}".strip(),
         })
-        
-    df=pd.DataFrame(movie_data)
-    return df
+
+    return pd.DataFrame(movie_data)
 
 #TF-IDF Vectorization of movie genres and tags
 def create_tfidf_matrix(df):
@@ -56,232 +39,127 @@ def create_tfidf_matrix(df):
     
     # Convert movie text features into numerical vectors
     tfidf_matrix=tfidf.fit_transform(df["combined_features"])
-    
     return tfidf,tfidf_matrix
 
-#find movie similar to selected movie
-def get_movie_recommendations(db, movie_id, top_n=10):
-    df = prepare_movie_data(db)
+def _get_tfidf_data(db: Session):
+    global _tfidf_cache
 
-    if df.empty:
+    # The lock stops simultaneous requests from building it twice
+    with _tfidf_lock:
+        if _tfidf_cache is None:
+            df = prepare_movie_data(db)
+            if df.empty:
+                return None
+            _, matrix = create_tfidf_matrix(df)
+            _tfidf_cache = (df["movie_id"].tolist(), matrix)
+
+    return _tfidf_cache
+
+def _fill_missing_details(movies):
+    """Fetch missing TMDB details in parallel. The caller commits."""
+    missing = [
+        m for m in movies
+        if not m.poster_url or not m.overview
+        or m.rating is None or not m.release_date
+    ]
+    if not missing:
+        return
+
+    titles = [m.title for m in missing]
+    with ThreadPoolExecutor(max_workers=5) as pool:
+        all_details = list(pool.map(get_movie_details, titles))
+
+    for movie, details in zip(missing, all_details):
+        if not details:
+            continue
+        for field in ("tmdb_id", "poster_url", "overview", "rating", "release_date"):
+            value = details.get(field)
+            if value is not None:
+                setattr(movie, field, str(value) if field == "rating" else value)
+
+
+def _to_result(movie: Movie, **extra):
+    return {
+        "movie_id": movie.movie_id,
+        "title": movie.title,
+        "genres": movie.genres or "",
+        "poster_url": movie.poster_url,
+        "overview": movie.overview,
+        "rating": movie.rating,
+        "release_date": movie.release_date,
+        **extra,
+    }
+
+
+#find movie similar to selected movie
+def get_movie_recommendations(db: Session, movie_id: int, top_n: int = 10):
+    data = _get_tfidf_data(db)
+    if data is None:
         return []
 
-    # Generate TF-IDF vectors
-    _, tfidf_matrix = create_tfidf_matrix(df)
-
-    # Find the selected movie's DataFrame index
-    movie_indices = df.index[
-        df["movie_id"] == movie_id
-    ].tolist()
-
-    if not movie_indices:
+    movie_ids, matrix = data
+    if movie_id not in movie_ids:
         return None
 
-    movie_index = movie_indices[0]
+    index = movie_ids.index(movie_id)
+    scores = linear_kernel(matrix[index], matrix).flatten()
 
-    # Calculate similarity with all movies
-    similarity_scores = linear_kernel(
-        tfidf_matrix[movie_index],
-        tfidf_matrix
-    ).flatten()
+    top = [i for i in scores.argsort()[::-1] if i != index][:top_n]
+    score_by_id = {movie_ids[i]: float(scores[i]) for i in top}
 
-    # Sort movies by similarity (highest first)
-    similar_indices = similarity_scores.argsort()[::-1]
+    found = db.query(Movie).filter(Movie.movie_id.in_(list(score_by_id))).all()
+    movies_by_id = {m.movie_id: m for m in found}
+    movies = [movies_by_id[i] for i in score_by_id if i in movies_by_id]
 
-    recommendations = []
-    updated_posters = False
+    _fill_missing_details(movies)
+    results = [
+        _to_result(m, similarity_score=round(score_by_id[m.movie_id], 4))
+        for m in movies
+    ]
+    db.commit()
+    return results
 
-    for index in similar_indices:
+def get_recommendation_for_user(db: Session, user_id: int, top_n: int = 10):
+    ratings = db.query(Rating).filter(Rating.user_id == user_id).all()
+    user_ratings = {r.movie_id: r.rating for r in ratings}
 
-        # Do not recommend the selected movie itself
-        if index == movie_index:
-            continue
-
-        recommended_movie_id = int(
-            df.iloc[index]["movie_id"]
-        )
-        
-        # Get movie from database
-        movie = db.query(Movie).filter(
-            Movie.movie_id == recommended_movie_id
-        ).first()
-        
-        if not movie:
-            continue
-        
-        if (
-            not movie.poster_url
-            or not movie.overview
-            or movie.rating is None
-            or not movie.release_date
-        ):
-            details = get_movie_details(movie.title)
-
-            if details:
-                # Update only fields with valid values
-                for field in [
-                    "poster_url",
-                    "overview",
-                    "rating",
-                    "release_date",
-                    "tmdb_id"
-                ]:
-                    value = details.get(field)
-
-                    if value is not None:
-                        setattr(movie, field, value)
-                        updated_posters = True
-                
-        recommendations.append({
-            "movie_id": movie.movie_id,
-            "title": movie.title,
-            "genres":  movie.genres or "",
-            "poster_url": movie.poster_url,
-            "rating": movie.rating,
-            "overview": movie.overview,
-            "release_date": movie.release_date,
-            "similarity_score": round(
-                float(similarity_scores[index]), 4
-            )
-        })
-
-        if len(recommendations) == top_n:
-            break
-
-    if updated_posters:
-        db.commit()
-        
-    return recommendations
-
-def get_recommendation_for_user(db:Session,user_id:int,top_n:int=10):
-    #fetch logged in user ratings
-    ratings = (
-        db.query(Rating)
-        .filter(Rating.user_id == user_id)
-        .all()
-    )
-
-    
-    #convert rating into dict
-    user_ratings={
-        rating.movie_id:rating.rating
-        for rating in ratings
-    }
-    
     if not user_ratings:
-
-        # Get popular movies using all available ratings
-        popular_movies = (
-            db.query(
-                Movie,
-                func.avg(Rating.rating).label("average_rating"),
-                func.count(Rating.rating).label("rating_count")
-            )
+        popular = (
+            db.query(Movie, func.avg(Rating.rating))
             .join(Rating, Movie.movie_id == Rating.movie_id)
             .group_by(Movie.movie_id)
             .having(func.count(Rating.rating) >= 5)
             .order_by(
                 func.count(Rating.rating).desc(),
-                func.avg(Rating.rating).desc()
+                func.avg(Rating.rating).desc(),
             )
             .limit(top_n)
             .all()
         )
+        recommendation_type = "popular"
+        scored = [(movie, average) for movie, average in popular]
+    else:
+        predictions = recommend_movies_from_ratings(
+            user_ratings=user_ratings, top_n=top_n
+        )
+        ids = [movie_id for movie_id, _ in predictions]
+        found = db.query(Movie).filter(Movie.movie_id.in_(ids)).all()
+        movies_by_id = {m.movie_id: m for m in found}
+        recommendation_type = "personalized"
+        scored = [
+            (movies_by_id[i], rating)
+            for i, rating in predictions
+            if i in movies_by_id
+        ]
 
-        results = []
-
-        for movie, average_rating, rating_count in popular_movies:
-
-            movie_data = _movie_to_dict(movie)
-
-            results.append({
-                "movie_id": movie.movie_id,
-                "title": movie_data["title"],
-                "genres": movie_data["genres"],
-                "poster_url": movie_data["poster_url"],
-                "overview": movie_data["overview"],
-                "rating": movie_data["rating"],
-                "release_date":  movie_data["release_date"],
-                "predicted_rating": round(float(average_rating), 2)
-            })
-
-        return {
-            "recommendation_type": "popular",
-            "recommendations": results
-        }
-    
-    
-    #generate recommendation
-    recommendations=recommend_movies_from_ratings(
-        user_ratings=user_ratings,
-        top_n=top_n
-    )
-    
-    #extract recommended movie ID
-    movie_ids=[movie_id for movie_id,predicted_rating in recommendations]
-    
-    if not movie_ids:
-        return {
-        "recommendation_type": "personalized",
-        "recommendations": []
-    }
-    
-    movies=(
-        db.query(Movie)
-        .filter(Movie.movie_id.in_(movie_ids))
-        .all()
-    )
-    
-    movies_by_id={movie.movie_id:movie for movie in movies}
-    
-    results = []
-    updated_movies = False
-
-    for movie_id, predicted_rating in recommendations:
-        movie = movies_by_id.get(movie_id)
-
-        if not movie:
-            continue
-
-        if (
-            not movie.poster_url
-            or not movie.overview
-            or movie.rating is None
-            or not movie.release_date
-        ):
-            details = get_movie_details(movie.title)
-
-            if details:
-                for field in [
-                    "poster_url",
-                    "overview",
-                    "rating",
-                    "release_date",
-                    "tmdb_id"
-                ]:
-                    value = details.get(field)
-
-                    if value is not None:
-                        setattr(movie, field, value)
-                        updated_movies = True
-
-        # IMPORTANT: This must be INSIDE the for loop.
-        results.append({
-            "movie_id": movie.movie_id,
-            "title": movie.title,
-            "genres": movie.genres,
-            "poster_url": movie.poster_url,
-            "overview": movie.overview,
-            "rating": movie.rating,
-            "release_date": movie.release_date,
-            "predicted_rating": round(float(predicted_rating), 2)
-        })
-
-
-    if updated_movies:
-        db.commit()
+    _fill_missing_details([movie for movie, _ in scored])
+    results = [
+        _to_result(movie, predicted_rating=round(float(score), 2))
+        for movie, score in scored
+    ]
+    db.commit()
 
     return {
-        "recommendation_type": "personalized",
-        "recommendations": results
+        "recommendation_type": recommendation_type,
+        "recommendations": results,
     }

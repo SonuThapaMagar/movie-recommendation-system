@@ -1,4 +1,5 @@
-from fastapi import FastAPI
+import time
+from fastapi import FastAPI,Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.exceptions import RequestValidationError
 from fastapi import HTTPException
@@ -26,6 +27,13 @@ app.add_middleware(
     allow_methods=["*"],
     allow_origin_regex=r"https://movie-recommendation-system-.*-sonuthapamagars-projects\.vercel\.app",
 )
+
+@app.middleware("http")
+async def log_time(request: Request, call_next):
+    start = time.perf_counter()
+    response = await call_next(request)
+    print(f"{request.url.path} took {time.perf_counter() - start:.2f}s")
+    return response
 
 @app.get("/")
 def home():

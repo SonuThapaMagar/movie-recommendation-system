@@ -1,24 +1,11 @@
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session,object_session
 from sqlalchemy import func, cast, Float, Integer, case
 from app.models.movie import Movie
 from app.models.rating import Rating
 from app.services.tmdb_service import get_movie_details
 
 # Convert SQLAlchemy Movie object into a Python dictionary
-def _movie_to_dict(movie:Movie):
-    # Get movie information from PostgreSQL
-    movie_data={
-        "movieId":movie.movie_id,
-        "title":movie.title,
-        "genres":movie.genres,
-        
-        "tmdb_id": movie.tmdb_id,
-        "poster_url": movie.poster_url,
-        "overview": movie.overview,
-        "rating": movie.rating,
-        "release_date": movie.release_date
-    }
-    
+def _movie_to_dict(movie:Movie):    
     if (
     not movie.poster_url
     or not movie.overview
@@ -28,13 +15,23 @@ def _movie_to_dict(movie:Movie):
         details = get_movie_details(movie.title)
 
         if details:
-            movie_data.update({
-                key: value
-                for key, value in details.items()
-                if value is not None
-            })
+            for field in ("tmdb_id", "poster_url", "overview", "rating", "release_date"):
+                value = details.get(field)
+                if value is not None:
+                    setattr(movie, field, str(value) if field == "rating" else value)
+
+            object_session(movie).commit()
         
-    return movie_data
+    return {
+        "movieId": movie.movie_id,
+        "title": movie.title,
+        "genres": movie.genres or "",
+        "tmdb_id": movie.tmdb_id,
+        "poster_url": movie.poster_url,
+        "overview": movie.overview,
+        "rating": movie.rating,
+        "release_date": movie.release_date,
+    }
 
 # Get all movies with advanced filtering, sorting, and pagination
 def get_all_movies(
